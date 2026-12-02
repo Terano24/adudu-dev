@@ -171,10 +171,14 @@ route('POST', '/cards/:id/comments', async ({ user, params, body }) => {
 
 route('DELETE', '/comments/:id', async ({ user, params }) => {
   return transaction(async (client) => {
-    const { rows } = await client.query('select author_id from comments where id = $1', [params.id])
+    const { rows } = await client.query('select author_id, target_type, target_id from comments where id = $1', [params.id])
     if (!rows[0]) throw notFound('Komentar')
     if (rows[0].author_id !== user.id) throw forbidden('Anda hanya dapat menghapus komentar milik sendiri.')
     await client.query('delete from comments where id = $1', [params.id])
+    if (rows[0].target_type === 'run') {
+      const { loadFeedback } = await import('./telemetry.js')
+      return { success: true, feedback: await loadFeedback(client, rows[0].target_id) }
+    }
     return withBoard(client)
   })
 })

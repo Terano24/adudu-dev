@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import LapTable from '../features/telemetry/LapTable.jsx'
+import RunFeedback from '../features/telemetry/RunFeedback.jsx'
 import SensorCharts from '../features/telemetry/SensorCharts.jsx'
 import {
   ANOMALY_LABELS,
@@ -94,6 +95,17 @@ export default function TelemetryPage() {
   useEffect(() => {
     if (urlTime !== null && Number.isFinite(Number(urlTime))) setCursorTime(Number(urlTime))
   }, [urlTime, activeId])
+
+  const highlightComment = Number(params.get('comment')) || null
+  const onFeedbackLoaded = useCallback(
+    (feedback) => {
+      const target = feedback.comments.find((c) => c.id === highlightComment)
+      if (!target) return
+      if (target.timeSec !== null) setCursorTime(Number(target.timeSec))
+      requestAnimationFrame(() => document.getElementById(`run-comment-${target.id}`)?.scrollIntoView({ block: 'center' }))
+    },
+    [highlightComment]
+  )
 
   const stats = useMemo(() => (samples ? computeRunStats(samples) : null), [samples])
   const laps = useMemo(() => (samples && run ? computeLaps(samples, Number(run.lapLengthKm)) : []), [samples, run])
@@ -229,6 +241,7 @@ export default function TelemetryPage() {
                     <th scope="col">Durasi</th>
                     <th scope="col">Lap</th>
                     <th scope="col">Driver</th>
+                    <th scope="col">Rating</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -254,6 +267,9 @@ export default function TelemetryPage() {
                         <td data-label="Durasi">{formatDuration(r.isLive ? r.samples.at(-1).t : r.durationSec)}</td>
                         <td data-label="Lap">{runLaps}</td>
                         <td data-label="Driver">{r.driver || '-'}</td>
+                        <td data-label="Rating">
+                          {r.avgRating ? `★ ${formatNumber(r.avgRating)} (${r.reviewCount})` : r.isLive ? '-' : 'Belum ada'}
+                        </td>
                       </tr>
                     )
                   })}
@@ -434,6 +450,27 @@ export default function TelemetryPage() {
                       </section>
                     </div>
                   </div>
+
+                  {activeLive ? (
+                    <p className="tm-info">Review dan komentar tersedia setelah run Live disimpan dan diimpor sebagai Replay.</p>
+                  ) : (
+                    <RunFeedback
+                      run={run}
+                      anchor={{ time: cursor, lap: sampleAtCursor?.lap }}
+                      highlightId={highlightComment}
+                      onLoaded={onFeedbackLoaded}
+                      onJump={(t) => {
+                        jumpTo(Number(t))
+                        document.getElementById('tm-chart-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      }}
+                      onJumpLap={(lapNumber) => {
+                        const lap = laps.find((l) => l.lap === lapNumber)
+                        const firstSample = samples.find((s) => s.lap === lapNumber)
+                        jumpTo(lap ? lap.startSec : firstSample?.t ?? 0)
+                        document.getElementById('tm-chart-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      }}
+                    />
+                  )}
                 </>
               )}
             </>
