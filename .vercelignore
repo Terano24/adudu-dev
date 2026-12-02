@@ -1,0 +1,11 @@
+# Jangan unggah rahasia dan konfigurasi lokal saat deploy lewat CLI
+.env
+.env.*
+!.env.example
+.vscode
+node_modules
+dist
+test-results
+playwright-report
+simulator/.venv
+**/__pycache__
