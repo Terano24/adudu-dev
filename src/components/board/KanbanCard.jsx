@@ -81,7 +81,7 @@ const KanbanCard = React.memo(/** @param {any} props */ function KanbanCard({
     <div
       className={`modern-kanban-card kanban-card ${isOverdue ? 'card-overdue' : ''} ${isBlocked ? 'card-blocked' : ''} ${
         isDragging ? 'is-card-dragging' : ''
-      }`}
+      } ${isMenuOpen ? 'is-menu-open' : ''}`}
       draggable={canMove}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
@@ -345,6 +345,7 @@ const KanbanCard = React.memo(/** @param {any} props */ function KanbanCard({
       <div className="card-accessible-actions visually-hidden">
         <select
           className="column-select-sm hud-card-select"
+          aria-label={`Pindahkan ${card.id} ke kolom`}
           value={card.column}
           onChange={(e) => onMove(card.id, card.column, e.target.value)}
           disabled={!canMove}

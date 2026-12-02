@@ -6,9 +6,21 @@ import AccessDenied from '../components/common/AccessDenied.jsx'
 import KanbanColumn from '../components/board/KanbanColumn.jsx'
 import CardCollabPanel from '../features/collaboration/CardCollabPanel.jsx'
 import { BurndownChart } from '../features/progress/index.js'
+import { daysBetween, pickCurrentSprint, toLocalDate } from '../utils/burndown.js'
 import { getDodStatus, getBlockers, getAverageRating, getApprovalState } from '../utils/index.js'
 
 const COLUMNS = ['To Do', 'In Progress', 'Review', 'Done']
+
+/** Waktu relatif dari timestamp, mis. "5 jam lalu". */
+function formatRelative(iso) {
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
+  if (minutes < 1) return 'baru saja'
+  if (minutes < 60) return `${minutes} menit lalu`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} jam lalu`
+  const days = Math.floor(hours / 24)
+  return days < 30 ? `${days} hari lalu` : new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+}
 
 export default function BoardPage() {
   const { boardCards, backlogItems, sprints, addCard, updateCard, deleteCard, moveCard, resetToSeed, dodTemplate } = useData()
@@ -136,7 +148,7 @@ export default function BoardPage() {
   )
 
   // Handle Buka Modal Detail Card (PBI-004)
-  const handleOpenDetailCard = useCallback((card, initialTab) => {
+  const handleOpenDetailCard = useCallback((card, initialTab = undefined) => {
     setDetailCard(initialTab ? { ...card, initialTab } : card)
     setEditCardForm({
       title: card.title || '',
@@ -254,11 +266,43 @@ export default function BoardPage() {
     })
   }, [filteredCards])
 
-  // Summary Metrics calculations
-  const totalUserStories = 22 // As defined in Backlog & Reference Image
-  const totalStoryPoints = 122 // As defined in Backlog & Reference Image
-  const totalEpics = 5
-  const totalTargetSprint = 4
+  // Ringkasan dihitung dari data Backlog dan sprint (sebelumnya angka tetap dan tren palsu).
+  const { epics = [] } = useData()
+  const currentSprint = pickCurrentSprint(sprints)
+  const doneItems = backlogItems.filter((item) => item.status === 'Done')
+  const sumPoints = (items) => items.reduce((sum, item) => sum + (Number(item.points) || 0), 0)
+  const sprintDay = currentSprint ? daysBetween(currentSprint.startDate, toLocalDate(new Date())) + 1 : 0
+  const sprintLength = currentSprint ? daysBetween(currentSprint.startDate, currentSprint.endDate) + 1 : 0
+  const metrics = [
+    { key: 'stories', theme: 'blue', label: 'Total User Story', value: backlogItems.length, note: `${doneItems.length} selesai` },
+    { key: 'points', theme: 'purple', label: 'Total Story Point', value: sumPoints(backlogItems), note: `${sumPoints(doneItems)} SP selesai` },
+    { key: 'epics', theme: 'green', label: 'Epic', value: epics.length, note: `${sprints.length} sprint direncanakan` },
+    {
+      key: 'sprint',
+      theme: 'orange',
+      label: 'Sprint berjalan',
+      value: currentSprint ? currentSprint.name : '-',
+      note: !currentSprint
+        ? 'Belum ada sprint'
+        : sprintDay < 1
+          ? `Mulai ${currentSprint.startDate}`
+          : sprintDay > sprintLength
+            ? 'Sprint sudah berakhir'
+            : `Hari ${sprintDay} dari ${sprintLength}`,
+    },
+  ]
+
+  // Aktivitas terbaru dari riwayat nyata card: dibuat, dipindah, dikomentari, direview.
+  const [showAllActivity, setShowAllActivity] = useState(false)
+  const activity = useMemo(() => {
+    const events = boardCards.flatMap((card) => [
+      card.createdAt && { id: `${card.id}-new`, at: card.createdAt, title: 'Card dibuat', desc: `${card.id} · ${card.title}`, cardId: card.id },
+      ...(card.history || []).map((h, i) => ({ id: `${card.id}-m${i}`, at: h.movedAt, title: `Dipindah ke ${h.to}`, desc: `${card.id} oleh ${h.by || 'anggota'}`, cardId: card.id })),
+      ...(card.comments || []).map((c) => ({ id: `${card.id}-c${c.id}`, at: c.createdAt, title: `Komentar dari ${c.name}`, desc: `${card.id}: “${c.text.slice(0, 80)}”`, cardId: card.id })),
+      ...(card.reviews || []).map((r) => ({ id: `${card.id}-r${r.username}`, at: r.updatedAt || r.createdAt, title: `Review ${r.rating}/5 dari ${r.name}`, desc: card.id, cardId: card.id })),
+    ])
+    return events.filter(Boolean).sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+  }, [boardCards])
 
   // Indikator Sprint 2 untuk muka card (DoD, terblokir, komentar, rating, persetujuan)
   const cardMeta = useMemo(() => {
@@ -299,12 +343,12 @@ export default function BoardPage() {
       )}
 
       {/* 1. Hero Blue Banner (Keep Building Better) */}
-      <section className="dashboard-hero-banner" aria-label="Welcome Banner">
+      <section className="dashboard-hero-banner" aria-label="Sapaan">
         <div className="hero-banner-content">
-          <div className="hero-badge-pill">Welcome back,</div>
-          <h1 className="hero-main-title">Keep Building Better</h1>
+          <div className="hero-badge-pill">Selamat datang,</div>
+          <h1 className="hero-main-title">Board Sprint SenaFlow</h1>
           <p className="hero-subtitle">
-            Track your progress, manage your sprint, and achieve more together.
+            Pantau progres, kelola sprint, dan selesaikan pekerjaan bersama tim.
           </p>
         </div>
 
@@ -367,7 +411,7 @@ export default function BoardPage() {
             className="hero-doc-btn"
             title="Buka dokumentasi Product Backlog"
           >
-            <span>View Documentation</span>
+            <span>Lihat Product Backlog</span>
             <svg
               width="14"
               height="14"
@@ -385,136 +429,19 @@ export default function BoardPage() {
         </div>
       </section>
 
-      {/* 2. Four Metrics Cards Row */}
-      <section className="metrics-cards-grid" aria-label="Sprint Summary Metrics">
-        {/* Metric 1: Total User Stories */}
-        <div className="metric-overview-card card-theme-blue">
-          <div className="metric-left-content">
-            <div className="metric-icon-bubble bubble-blue">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <rect width="8" height="8" x="3" y="3" rx="1.5" />
-                <path d="M7 11v4a2 2 0 0 0 2 2h4" />
-                <rect width="8" height="8" x="13" y="13" rx="1.5" />
-              </svg>
-            </div>
-            <div className="metric-info-text">
-              <span className="metric-card-title">Total User Stories</span>
-              <span className="metric-big-number">{totalUserStories}</span>
-              <span className="metric-trend trend-green">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="19" x2="12" y2="5" />
-                  <polyline points="5 12 12 5 19 12" />
-                </svg>
-                <span>+2 from last sprint</span>
-              </span>
+      {/* 2. Ringkasan dari data nyata */}
+      <section className="metrics-cards-grid" aria-label="Ringkasan backlog dan sprint">
+        {metrics.map((metric) => (
+          <div key={metric.key} className={`metric-overview-card card-theme-${metric.theme}`}>
+            <div className="metric-left-content">
+              <div className="metric-info-text">
+                <span className="metric-card-title">{metric.label}</span>
+                <span className="metric-big-number">{metric.value}</span>
+                <span className="metric-trend trend-status">{metric.note}</span>
+              </div>
             </div>
           </div>
-          <div className="metric-sparkline-wrap">
-            <svg className="sparkline-svg" viewBox="0 0 90 40" fill="none">
-              <path
-                d="M2 30 Q 25 15, 45 25 T 88 10"
-                stroke="#2563EB"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-        </div>
-
-        {/* Metric 2: Total Story Points */}
-        <div className="metric-overview-card card-theme-purple">
-          <div className="metric-left-content">
-            <div className="metric-icon-bubble bubble-purple">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </div>
-            <div className="metric-info-text">
-              <span className="metric-card-title">Total Story Points</span>
-              <span className="metric-big-number">{totalStoryPoints}</span>
-              <span className="metric-trend trend-green">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="19" x2="12" y2="5" />
-                  <polyline points="5 12 12 5 19 12" />
-                </svg>
-                <span>+12 from last sprint</span>
-              </span>
-            </div>
-          </div>
-          <div className="metric-sparkline-wrap">
-            <svg className="sparkline-svg" viewBox="0 0 90 40" fill="none">
-              <path
-                d="M2 35 Q 25 30, 45 28 T 88 12"
-                stroke="#7C3AED"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-        </div>
-
-        {/* Metric 3: Epic Cakupan */}
-        <div className="metric-overview-card card-theme-green">
-          <div className="metric-left-content">
-            <div className="metric-icon-bubble bubble-green">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M19.439 7.85c0-1.57.876-2.5 2.122-2.5.5 0 .939.5 1.439 1V2a1 1 0 0 0-1-1H17c-.5 0-.877.5-1.439 1-1.246 1.05-2.122 1-2.122-.5V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v9.439c1.57 0 2.5.876 2.5 2.122 0 .5-.5.939-1 1.439H2a1 1 0 0 0-1 1V21a1 1 0 0 0 1 1h9.439c0-1.57.876-2.5 2.122-2.5.5 0 .939.5 1.439 1H21a1 1 0 0 0 1-1v-9.439c-1.57 0-2.5-.876-2.5-2.122 0-.5.5-.939 1-1.439V2a1 1 0 0 0-1-1h-9.439" />
-              </svg>
-            </div>
-            <div className="metric-info-text">
-              <span className="metric-card-title">Epic Cakupan</span>
-              <span className="metric-big-number">{totalEpics}</span>
-              <span className="metric-trend trend-green">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="19" x2="12" y2="5" />
-                  <polyline points="5 12 12 5 19 12" />
-                </svg>
-                <span>+1 from last sprint</span>
-              </span>
-            </div>
-          </div>
-          <div className="metric-sparkline-wrap">
-            <svg className="sparkline-svg" viewBox="0 0 90 40" fill="none">
-              <path
-                d="M2 28 Q 30 35, 50 18 T 88 14"
-                stroke="#10B981"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-        </div>
-
-        {/* Metric 4: Target Sprint */}
-        <div className="metric-overview-card card-theme-orange">
-          <div className="metric-left-content">
-            <div className="metric-icon-bubble bubble-orange">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <circle cx="12" cy="12" r="6" />
-                <circle cx="12" cy="12" r="2" />
-              </svg>
-            </div>
-            <div className="metric-info-text">
-              <span className="metric-card-title">Target Sprint</span>
-              <span className="metric-big-number">{totalTargetSprint}</span>
-              <span className="metric-trend trend-status">
-                <span className="status-green-dot" />
-                <span>Sprint 1 Active</span>
-              </span>
-            </div>
-          </div>
-          <div className="metric-sparkline-wrap">
-            <svg className="sparkline-svg" viewBox="0 0 90 40" fill="none">
-              <path
-                d="M2 32 Q 25 35, 55 25 T 88 12"
-                stroke="#F97316"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-        </div>
+        ))}
       </section>
 
       {/* 3. Papan Kanban Section */}
@@ -639,67 +566,43 @@ export default function BoardPage() {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
               </svg>
-              <h3 className="subcard-title">Recent Activity</h3>
+              <h3 className="subcard-title">Aktivitas terbaru</h3>
             </div>
-            <a href="/backlog" className="subcard-link">
-              <span>Lihat Semua</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </a>
+            {activity.length > 4 && (
+              <button type="button" className="subcard-link" onClick={() => setShowAllActivity((v) => !v)} aria-expanded={showAllActivity}>
+                <span>{showAllActivity ? 'Tampilkan lebih sedikit' : `Lihat semua (${activity.length})`}</span>
+              </button>
+            )}
           </div>
 
-          <div className="activity-list">
-            <div className="activity-item">
-              <div className="activity-avatar-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <line x1="19" y1="8" x2="19" y2="14" />
-                  <line x1="22" y1="11" x2="16" y2="11" />
-                </svg>
-              </div>
-              <div className="activity-content">
-                <h4 className="activity-title">Card baru ditambahkan</h4>
-                <p className="activity-desc">
-                  Kerangka Aplikasi &amp; Navigasi Responsif oleh Tim Frontend
-                </p>
-              </div>
-              <span className="activity-time">2 jam lalu</span>
-            </div>
-
-            <div className="activity-item">
-              <div className="activity-avatar-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="9 11 12 14 22 4" />
-                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                </svg>
-              </div>
-              <div className="activity-content">
-                <h4 className="activity-title">Review selesai</h4>
-                <p className="activity-desc">
-                  Autentikasi 3 Peran &amp; Kontrol Akses (RBAC) oleh Ir. Ahmad Reza
-                </p>
-              </div>
-              <span className="activity-time">5 jam lalu</span>
-            </div>
-
-            <div className="activity-item">
-              <div className="activity-avatar-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-              </div>
-              <div className="activity-content">
-                <h4 className="activity-title">Komentar teknis baru</h4>
-                <p className="activity-desc">
-                  "Pastikan pengujian telemetri Lusail siap sebelum tes sasis."
-                </p>
-              </div>
-              <span className="activity-time">1 hari lalu</span>
-            </div>
-          </div>
+          {activity.length === 0 ? (
+            <p className="activity-desc">Belum ada aktivitas.</p>
+          ) : (
+            <ul className="activity-list">
+              {(showAllActivity ? activity : activity.slice(0, 4)).map((event) => (
+                <li key={event.id} className="activity-item">
+                  <div className="activity-content">
+                    <h4 className="activity-title">
+                      <button
+                        type="button"
+                        className="activity-open"
+                        onClick={() => {
+                          const card = boardCards.find((c) => c.id === event.cardId)
+                          if (card) handleOpenDetailCard(card)
+                        }}
+                      >
+                        {event.title}
+                      </button>
+                    </h4>
+                    <p className="activity-desc">{event.desc}</p>
+                  </div>
+                  <time className="activity-time" dateTime={event.at}>
+                    {formatRelative(event.at)}
+                  </time>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* Right: Burndown sprint (PBI-016) */}

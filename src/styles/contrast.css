@@ -1,0 +1,18 @@
+/*
+ * Perbaikan kontras (temuan audit axe, PBI-021) untuk gaya lama di index.css.
+ * Hanya tema terang; tema gelap sudah punya warna sendiri yang lolos.
+ */
+html:not([data-theme='dark']) .assignee-avatar { background-color: #1D4ED8; }
+html:not([data-theme='dark']) .card-division-badge { color: #1D4ED8; }
+/* Gaya lama memakai !important, jadi override ini juga perlu !important. */
+html:not([data-theme='dark']) .text-overdue { color: #B91C1C !important; }
+html:not([data-theme='dark']) .overdue-tag-pill { background-color: #B91C1C; }
+html:not([data-theme='dark']) .points-badge-review { color: #92400E; }
+html:not([data-theme='dark']) .status-chip.is-pending { color: #92400E; }
+html:not([data-theme='dark']) .points-badge-done { color: #166534; }
+html:not([data-theme='dark']) .card-indicator.is-complete { color: #047857; }
+html:not([data-theme='dark']) .trend-green { color: #047857; }
+html:not([data-theme='dark']) .prio-must { color: #B91C1C; }
+html:not([data-theme='dark']) .prio-should { color: #9A3412; }
+html:not([data-theme='dark']) .sprint-pill-badge { color: #075985; }
+html:not([data-theme='dark']) .card-indicator.is-rating { color: #92400E; }

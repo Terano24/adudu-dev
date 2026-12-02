@@ -15,6 +15,7 @@ export default function DodChecklist({ card }) {
   const [newItem, setNewItem] = useState('')
   const [editing, setEditing] = useState({})
   const [error, setError] = useState('')
+  const [pending, setPending] = useState(/** @type {Record<string, boolean>} */ ({}))
 
   const canCheck = can('check', 'dod')
   const canManage = can('manage', 'dod')
@@ -148,9 +149,15 @@ export default function DodChecklist({ card }) {
                 <input
                   type="checkbox"
                   className="dod-checkbox"
-                  checked={!!item.check}
+                  checked={pending[item.id] ?? !!item.check}
                   disabled={!canCheck}
-                  onChange={() => run(toggleDodItem(card.id, item.id))}
+                  onChange={async (e) => {
+                    // Centang langsung tampil; status sebenarnya mengikuti jawaban server.
+                    const next = e.target.checked
+                    setPending((current) => ({ ...current, [item.id]: next }))
+                    await run(toggleDodItem(card.id, item.id))
+                    setPending(({ [item.id]: _done, ...rest }) => rest)
+                  }}
                 />
                 <span className="dod-item-text">{item.text}</span>
               </label>

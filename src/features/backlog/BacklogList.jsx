@@ -4,6 +4,7 @@ import { useData } from '../../context/DataContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import AccessDenied from '../../components/common/AccessDenied.jsx'
 import BacklogEpicCard from '../../components/backlog/BacklogEpicCard.jsx'
+import { pickCurrentSprint } from '../../utils/burndown.js'
 
 const PRIORITY_ORDER = {
   Must: 1,
@@ -13,7 +14,7 @@ const PRIORITY_ORDER = {
 }
 
 export default function BacklogList() {
-  const { backlogItems, epics, addBacklogItem, updateBacklogPriority } = useData()
+  const { backlogItems, epics, sprints, addBacklogItem, updateBacklogPriority } = useData()
   const { can, user } = useAuth()
 
   // Filter state
@@ -81,12 +82,17 @@ export default function BacklogList() {
   }, [filteredItems])
 
   // Summary Metrics calculations
-  const totalUserStories = backlogItems.length || 22
+  // Catatan KPI dihitung dari data (sebelumnya tren "+2 from last sprint" palsu).
+  const doneStories = backlogItems.filter((item) => item.status === 'Done').length
+  const donePoints = backlogItems.filter((item) => item.status === 'Done').reduce((sum, item) => sum + (item.points || 0), 0)
+  const epicCount = (epics || []).length
+  const totalUserStories = backlogItems.length
   const totalStoryPoints = useMemo(() => {
-    return backlogItems.reduce((acc, curr) => acc + (curr.points || 0), 0) || 122
+    return backlogItems.reduce((acc, curr) => acc + (curr.points || 0), 0)
   }, [backlogItems])
-  const totalEpicsCount = (epics && epics.length) || 5
-  const targetSprint = 4
+  const totalEpicsCount = epicCount
+  const targetSprint = (sprints || []).length
+  const currentSprint = pickCurrentSprint(sprints || [])
 
   // Group items by Epic
   const epicGroups = useMemo(() => {
@@ -331,24 +337,10 @@ export default function BacklogList() {
             <div className="metric-info-text">
               <span className="metric-card-title">Total User Stories</span>
               <span className="metric-big-number">{totalUserStories}</span>
-              <span className="metric-trend trend-green">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="19" x2="12" y2="5" />
-                  <polyline points="5 12 12 5 19 12" />
-                </svg>
-                <span>+2 from last sprint</span>
+              <span className="metric-trend trend-status">
+                <span>{doneStories} selesai</span>
               </span>
             </div>
-          </div>
-          <div className="metric-sparkline-wrap">
-            <svg className="sparkline-svg" viewBox="0 0 90 40" fill="none">
-              <path
-                d="M2 30 Q 25 15, 45 25 T 88 10"
-                stroke="#2563EB"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
           </div>
         </div>
 
@@ -364,24 +356,10 @@ export default function BacklogList() {
             <div className="metric-info-text">
               <span className="metric-card-title">Total Story Points</span>
               <span className="metric-big-number">{totalStoryPoints}</span>
-              <span className="metric-trend trend-green">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="19" x2="12" y2="5" />
-                  <polyline points="5 12 12 5 19 12" />
-                </svg>
-                <span>+12 from last sprint</span>
+              <span className="metric-trend trend-status">
+                <span>{donePoints} SP selesai</span>
               </span>
             </div>
-          </div>
-          <div className="metric-sparkline-wrap">
-            <svg className="sparkline-svg" viewBox="0 0 90 40" fill="none">
-              <path
-                d="M2 35 Q 25 30, 45 28 T 88 12"
-                stroke="#7C3AED"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
           </div>
         </div>
 
@@ -396,24 +374,10 @@ export default function BacklogList() {
             <div className="metric-info-text">
               <span className="metric-card-title">Epics Cakupan</span>
               <span className="metric-big-number">{totalEpicsCount}</span>
-              <span className="metric-trend trend-green">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="19" x2="12" y2="5" />
-                  <polyline points="5 12 12 5 19 12" />
-                </svg>
-                <span>+1 from last sprint</span>
+              <span className="metric-trend trend-status">
+                <span>{epicCount} epic direncanakan</span>
               </span>
             </div>
-          </div>
-          <div className="metric-sparkline-wrap">
-            <svg className="sparkline-svg" viewBox="0 0 90 40" fill="none">
-              <path
-                d="M2 28 Q 30 35, 50 18 T 88 14"
-                stroke="#10B981"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
           </div>
         </div>
 
@@ -432,19 +396,9 @@ export default function BacklogList() {
               <span className="metric-big-number">{targetSprint}</span>
               <span className="metric-trend trend-status">
                 <span className="status-green-dot" />
-                <span>Sprint 1 Active</span>
+                <span>{currentSprint ? `${currentSprint.name} berjalan` : 'Belum ada sprint'}</span>
               </span>
             </div>
-          </div>
-          <div className="metric-sparkline-wrap">
-            <svg className="sparkline-svg" viewBox="0 0 90 40" fill="none">
-              <path
-                d="M2 32 Q 25 35, 55 25 T 88 12"
-                stroke="#F97316"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
           </div>
         </div>
       </section>

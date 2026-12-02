@@ -87,15 +87,6 @@ export default function BacklogEpicCard({
       <div
         className="epic-card-header"
         onClick={() => setIsCollapsed((prev) => !prev)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            setIsCollapsed((prev) => !prev)
-          }
-        }}
-        aria-expanded={!isCollapsed}
       >
         <div className="epic-header-left">
           {/* Collapse Chevron Icon */}

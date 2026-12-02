@@ -8,6 +8,7 @@ import './styles/telemetry.css'
 import './styles/progress.css'
 import './styles/vault.css'
 import './styles/team.css'
+import './styles/contrast.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

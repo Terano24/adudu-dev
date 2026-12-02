@@ -39,8 +39,8 @@ html[data-theme="light"],
 
   /* Text Colors - Light Mode */
   --text-primary: #1E293B;
-  --text-secondary: #64748B;
-  --text-muted: #94A3B8;
+  --text-secondary: #526077;
+  --text-muted: #5F6E85;
   --text-inverse: #FFFFFF;
 
   /* Borders & Dividers - Light Mode */
@@ -85,8 +85,8 @@ html[data-theme="dark"],
 
   /* Text Colors - Dark Mode */
   --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-secondary: #A3B1C6;
+  --text-muted: #8C9BB2;
   --text-inverse: #0B101B;
 
   /* Borders & Dividers - Dark Mode */

@@ -35,3 +35,11 @@
   .btn,
   .btn.btn-sm { min-height: 44px; }
 }
+
+/* Card dengan menu aksi terbuka harus di atas card lain, supaya menu tidak tertutup. */
+.modern-kanban-card.is-menu-open { position: relative; z-index: 40; }
+
+/* Aktivitas terbaru dashboard (data nyata) */
+.activity-list { padding: 0; list-style: none; }
+.activity-open { padding: 0; color: inherit; font: inherit; text-align: left; }
+.activity-open:hover { color: var(--color-primary); text-decoration: underline; }
