@@ -13,6 +13,8 @@ const BoardPage = lazy(() => import('./pages/BoardPage.jsx'))
 const BacklogPage = lazy(() => import('./pages/BacklogPage.jsx'))
 const TelemetryPage = lazy(() => import('./pages/TelemetryPage.jsx'))
 const VaultPage = lazy(() => import('./pages/VaultPage.jsx'))
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage.jsx'))
+const EvaluationPage = lazy(() => import('./pages/EvaluationPage.jsx'))
 
 export default function App() {
   return (
@@ -64,6 +66,28 @@ export default function App() {
                   <ProtectedRoute>
                     <MainLayout>
                       <VaultPage />
+                    </MainLayout>
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/onboarding"
+                element={
+                  <ProtectedRoute>
+                    <MainLayout>
+                      <OnboardingPage />
+                    </MainLayout>
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/evaluasi"
+                element={
+                  <ProtectedRoute>
+                    <MainLayout>
+                      <EvaluationPage />
                     </MainLayout>
                   </ProtectedRoute>
                 }

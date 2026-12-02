@@ -134,6 +134,33 @@ export async function seedDemoTelemetry(client) {
   }
 }
 
+/** Contoh retrospective dan lessons learned (demo). */
+export async function seedDemoEvaluations(client) {
+  const { rows } = await client.query("select id, username from users where username in ('admin', 'anggota')")
+  const ids = Object.fromEntries(rows.map((r) => [r.username, r.id]))
+  const retro = await client.query(
+    `insert into retrospectives (title, sprint_id, event_date, went_well, to_improve, created_by)
+     values ($1, 1, '2026-12-07', $2, $3, $4) returning id`,
+    [
+      'Retrospective Sprint 1',
+      'Papan Kanban dan login tiga peran selesai tepat waktu. Review alumni membantu menemukan bug lebih awal.',
+      'Card sering lewat deadline karena estimasi terlalu optimis. Checklist DoD baru diisi di akhir.',
+      ids.admin ?? null,
+    ]
+  )
+  const actions = ['Pecah story 8 SP menjadi card maksimal 3 SP', 'Centang DoD setiap selesai satu poin, bukan di akhir']
+  for (const [index, text] of actions.entries()) {
+    await client.query('insert into retro_actions (retro_id, text, position) values ($1, $2, $3)', [retro.rows[0].id, text, index])
+  }
+  const lessons = [
+    ['Uji coastdown sebelum lomba', 'Lakukan uji coastdown minimal dua kali di lintasan lurus untuk memisahkan hambatan gulir dan aerodinamika.', ['Vehicle Dynamics', 'Testing']],
+    ['Simpan log telemetri mentah', 'Selalu simpan data mentah selain ringkasan; analisis ulang sering butuh sampel per detik.', ['Telemetry', 'Data']],
+  ]
+  for (const [title, body, tags] of lessons) {
+    await client.query('insert into lessons (title, body, tags, created_by) values ($1, $2, $3, $4)', [title, body, tags, ids.anggota ?? null])
+  }
+}
+
 /** Seed awal. Akun dan data demo hanya dibuat jika SEED_DEMO=true. */
 export async function seedCore(client, { demo = process.env.SEED_DEMO === 'true' } = {}) {
   await seedBase(client)
@@ -142,4 +169,5 @@ export async function seedCore(client, { demo = process.env.SEED_DEMO === 'true'
   await seedDemoBoard(client)
   await seedDemoTelemetry(client)
   await seedVaultSamples(client)
+  await seedDemoEvaluations(client)
 }

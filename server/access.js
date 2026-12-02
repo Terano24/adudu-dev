@@ -20,6 +20,7 @@ const LABELS = {
   'delete:vault': 'menghapus dokumen',
   'verify:vault': 'memverifikasi dokumen',
   'manage:onboarding': 'mengatur langkah onboarding',
+  'progress:onboarding': 'mencatat progres onboarding',
   'create:evaluation': 'menambah evaluasi',
   'manage:system': 'mengatur ulang data',
 }

@@ -70,6 +70,21 @@ export default function MobileNav({ isOpen, onClose }) {
           >
             <span>Vault</span>
           </NavLink>
+          <p className="mobile-nav-section">Tim</p>
+          <NavLink
+            to="/onboarding"
+            className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+            onClick={onClose}
+          >
+            <span>Onboarding</span>
+          </NavLink>
+          <NavLink
+            to="/evaluasi"
+            className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+            onClick={onClose}
+          >
+            <span>Evaluasi</span>
+          </NavLink>
         </nav>
 
         <div className="mobile-nav-footer">
