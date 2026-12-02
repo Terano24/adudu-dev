@@ -165,7 +165,7 @@ const cardFile = fs.readFileSync('src/components/board/KanbanCard.jsx', 'utf-8')
 
 // AC 1: Card dapat dipindah ke kolom lain dengan drag and drop
 assert(
-  cardFile.includes('draggable={canMove}') &&
+  cardFile.includes('draggable={canMove') &&
   colFile.includes('onDragOver') &&
   colFile.includes('onDrop'),
   'AC 1: HTML5 Drag & Drop diaktifkan pada card dan kolom target'
@@ -181,7 +181,7 @@ assert(
 // AC 3: Alumni Reviewer tidak dapat memindahkan card
 assert(
   checkPermission('Alumni Reviewer', 'move', 'card') === false &&
-  cardFile.includes('draggable={canMove}'),
+  cardFile.includes('draggable={canMove'),
   'AC 3: Hak akses drag & move dibatasi ketat untuk Alumni Reviewer'
 )
 

@@ -1,4 +1,4 @@
-import { canMoveToDone, wouldCreateCycle } from '../../src/utils/cardRules.js'
+import { canMoveToDone, MIN_DOD_ITEMS, nextApproval, wouldCreateCycle } from '../../src/utils/cardRules.js'
 import { requirePermission } from '../access.js'
 import { isProduction } from '../auth.js'
 import { loadBoard, loadCard } from '../board.js'
@@ -58,8 +58,8 @@ async function recordMove(client, card, target, user) {
     [card.id, card.column, target, user.id, user.name]
   )
   await client.query('update cards set column_name = $2, updated_at = now() where id = $1', [card.id, target])
-  // Persetujuan berlaku satu siklus Review; keluar dari Review selain ke Done mengulangnya.
-  if (card.column === 'Review' && target !== 'Done') {
+  // Persetujuan hanya berlaku untuk satu siklus Review -> Done (nextApproval); transisi lain mengulangnya.
+  if (!nextApproval(card, target)) {
     await client.query('update approvals set is_current = false where card_id = $1', [card.id])
   }
 }
@@ -282,7 +282,9 @@ route('DELETE', '/dod-items/:id', async ({ user, params }) => {
   requirePermission(user, 'manage', 'dod')
   return transaction(async (client) => {
     const { rows } = await client.query('select count(*)::int as n from dod_items')
-    if (rows[0].n <= 1) throw fail('Minimal harus ada satu poin DoD.')
+    if (rows[0].n <= MIN_DOD_ITEMS) {
+      throw fail(`Checklist DoD minimal ${MIN_DOD_ITEMS} poin. Tambahkan poin pengganti sebelum menghapus poin lama.`)
+    }
     await client.query('delete from dod_items where id = $1', [params.id])
     return withBoard(client)
   })

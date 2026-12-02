@@ -9,6 +9,7 @@ html:not([data-theme='dark']) .text-overdue { color: #B91C1C !important; }
 html:not([data-theme='dark']) .overdue-tag-pill { background-color: #B91C1C; }
 html:not([data-theme='dark']) .points-badge-review { color: #92400E; }
 html:not([data-theme='dark']) .status-chip.is-pending { color: #92400E; }
+html:not([data-theme='dark']) .status-chip.is-ok { color: #065F46; }
 html:not([data-theme='dark']) .points-badge-done { color: #166534; }
 html:not([data-theme='dark']) .card-indicator.is-complete { color: #047857; }
 html:not([data-theme='dark']) .trend-green { color: #047857; }
@@ -16,3 +17,14 @@ html:not([data-theme='dark']) .prio-must { color: #B91C1C; }
 html:not([data-theme='dark']) .prio-should { color: #9A3412; }
 html:not([data-theme='dark']) .sprint-pill-badge { color: #075985; }
 html:not([data-theme='dark']) .card-indicator.is-rating { color: #92400E; }
+
+/* Tombol persetujuan di card Review: kontras teks minimal 4.5:1 (WCAG AA) */
+.card-approval-btn.is-approve,
+.card-approval-submit.is-approve { background-color: #047857; }
+.card-approval-btn.is-approve:hover,
+.card-approval-submit.is-approve:hover { background-color: #065F46; }
+.card-approval-btn.is-revise { color: #B91C1C; border-color: rgba(185, 28, 28, 0.45); }
+.card-approval-submit.is-revise { background-color: #B91C1C; }
+.card-approval-error { color: #B91C1C; }
+html[data-theme='dark'] .card-approval-btn.is-revise,
+html[data-theme='dark'] .card-approval-error { color: #FCA5A5; border-color: rgba(252, 165, 165, 0.45); }

@@ -86,3 +86,18 @@ test('anggota bisa menghapus card buatannya dengan konfirmasi', async ({ page },
   await page.locator('.card-popover-menu').getByRole('button', { name: 'Hapus Card' }).click()
   await expect(cardByTitle(page, title)).toHaveCount(0)
 })
+
+test('PO menyetujui card Review langsung dari papan dengan alasan wajib', async ({ page }, testInfo) => {
+  await login(page, 'admin')
+  const title = unique(testInfo, 'Approval')
+  await createCard(page, title)
+  await moveWithMenu(page, title, 'Review')
+  const card = cardByTitle(page, title)
+  await card.getByRole('button', { name: 'Setujui' }).click()
+  await card.getByRole('button', { name: 'Kirim' }).click()
+  await expect(card.getByRole('alert')).toHaveText('Alasan keputusan wajib diisi.')
+  await card.getByLabel(/Alasan persetujuan/).fill('Sesuai acceptance criteria')
+  await card.getByRole('button', { name: 'Kirim' }).click()
+  await expect(card.getByText('Disetujui', { exact: true })).toBeVisible()
+  await expect(card.getByRole('button', { name: 'Kirim' })).toHaveCount(0)
+})

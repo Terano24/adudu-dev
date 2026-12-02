@@ -95,6 +95,23 @@ describe('Board', () => {
     assert.equal(done.status, 200)
   })
 
+  test('approval lama direset saat card Done dibuka kembali ke Review', async () => {
+    const { data } = await call('POST', '/cards/CARD-005/move', { cookie: as.admin, body: { to: 'Review' } })
+    const card = data.board.cards.find((c) => c.id === 'CARD-005')
+    assert.equal(card.column, 'Review')
+    assert.equal(card.approval, null)
+    assert.equal((await call('POST', '/cards/CARD-005/move', { cookie: as.admin, body: { to: 'Done' } })).status, 409)
+  })
+
+  test('poin DoD tidak bisa dihapus hingga di bawah 5', async () => {
+    const blocked = await call('DELETE', '/dod-items/dod-1', { cookie: as.admin })
+    assert.equal(blocked.status, 409)
+    assert.match(blocked.error || blocked.data.error, /minimal 5/)
+    const { data } = await call('POST', '/dod-items', { cookie: as.admin, body: { text: 'Poin tambahan' } })
+    const extra = data.board.dodTemplate.at(-1)
+    assert.equal((await call('DELETE', `/dod-items/${extra.id}`, { cookie: as.admin })).status, 200)
+  })
+
   test('PATCH tidak bisa mengubah field di luar daftar', async () => {
     await call('PATCH', '/cards/CARD-002', { cookie: as.admin, body: { title: 'Baru', created_by: 99, history: [] } })
     const { data } = await call('GET', '/board', { cookie: as.admin })
