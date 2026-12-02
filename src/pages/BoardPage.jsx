@@ -4,12 +4,13 @@ import { useAuth } from '../context/AuthContext.jsx'
 import AccessDenied from '../components/common/AccessDenied.jsx'
 import KanbanColumn from '../components/board/KanbanColumn.jsx'
 import CardCollabPanel from '../features/collaboration/CardCollabPanel.jsx'
+import { BurndownChart } from '../features/progress/index.js'
 import { getDodStatus, getBlockers, getAverageRating, getApprovalState } from '../utils/index.js'
 
 const COLUMNS = ['To Do', 'In Progress', 'Review', 'Done']
 
 export default function BoardPage() {
-  const { boardCards, addCard, updateCard, deleteCard, moveCard, resetToSeed, dodTemplate } = useData()
+  const { boardCards, backlogItems, sprints, addCard, updateCard, deleteCard, moveCard, resetToSeed, dodTemplate } = useData()
   const { can, user } = useAuth()
 
   // Modal / Form state
@@ -20,7 +21,6 @@ export default function BoardPage() {
   const [deniedActionMessage, setDeniedActionMessage] = useState(null)
   const [divisionFilter, setDivisionFilter] = useState('All')
   const [assigneeFilter, setAssigneeFilter] = useState('All')
-  const [selectedSprintOverview, setSelectedSprintOverview] = useState('Sprint 1')
   const [toast, setToast] = useState(null)
   const toastTimer = useRef(null)
 
@@ -42,6 +42,7 @@ export default function BoardPage() {
   const [newPoints, setNewPoints] = useState(5)
   const [newPriority, setNewPriority] = useState('Must')
   const [newDeadline, setNewDeadline] = useState('')
+  const [newPbiId, setNewPbiId] = useState('')
 
   // Handle Klik Tambah Card
   const handleOpenAddModal = () => {
@@ -69,6 +70,7 @@ export default function BoardPage() {
       points: Number(newPoints),
       priority: newPriority,
       deadline: newDeadline || new Date().toISOString().split('T')[0],
+      pbiId: newPbiId || undefined,
     })
 
     if (!result.success) {
@@ -84,6 +86,7 @@ export default function BoardPage() {
     // Reset Form
     setNewTitle('')
     setNewDesc('')
+    setNewPbiId('')
     setIsAddModalOpen(false)
   }
 
@@ -608,7 +611,7 @@ export default function BoardPage() {
         </div>
       </section>
 
-      {/* 4. Bottom Section: Recent Activity & Sprint Overview */}
+      {/* 4. Bottom Section: Recent Activity & Burndown Sprint */}
       <section className="dashboard-bottom-grid" aria-label="Aktivitas dan Ringkasan Sprint">
         {/* Left: Recent Activity */}
         <div className="dashboard-subcard recent-activity-card">
@@ -680,86 +683,9 @@ export default function BoardPage() {
           </div>
         </div>
 
-        {/* Right: Sprint Overview */}
+        {/* Right: Burndown sprint (PBI-016) */}
         <div className="dashboard-subcard sprint-overview-card">
-          <div className="subcard-header">
-            <div className="subcard-title-left">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="20" x2="18" y2="10" />
-                <line x1="12" y1="20" x2="12" y2="4" />
-                <line x1="6" y1="20" x2="6" y2="14" />
-              </svg>
-              <h3 className="subcard-title">Sprint Overview</h3>
-            </div>
-
-            <div className="sprint-dropdown-wrap">
-              <select
-                className="modern-select-input-sm"
-                value={selectedSprintOverview}
-                onChange={(e) => setSelectedSprintOverview(e.target.value)}
-              >
-                <option value="Sprint 1">Sprint 1</option>
-                <option value="Sprint 2">Sprint 2</option>
-                <option value="Sprint 3">Sprint 3</option>
-                <option value="Sprint 4">Sprint 4</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="sprint-chart-container">
-            {/* Smooth SVG Spline Area Chart */}
-            <svg
-              className="sprint-overview-chart"
-              viewBox="0 0 500 160"
-              preserveAspectRatio="none"
-            >
-              <defs>
-                <linearGradient id="chartAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2563EB" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#2563EB" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-
-              {/* Grid lines */}
-              <line x1="0" y1="40" x2="500" y2="40" stroke="currentColor" strokeOpacity="0.06" strokeDasharray="3 3" />
-              <line x1="0" y1="80" x2="500" y2="80" stroke="currentColor" strokeOpacity="0.06" strokeDasharray="3 3" />
-              <line x1="0" y1="120" x2="500" y2="120" stroke="currentColor" strokeOpacity="0.06" strokeDasharray="3 3" />
-
-              {/* Area fill */}
-              <path
-                d="M 0 140 C 70 145, 120 110, 180 120 C 240 130, 280 85, 350 95 C 420 105, 450 70, 500 65 L 500 160 L 0 160 Z"
-                fill="url(#chartAreaGradient)"
-              />
-
-              {/* Spline curve line */}
-              <path
-                d="M 0 140 C 70 145, 120 110, 180 120 C 240 130, 280 85, 350 95 C 420 105, 450 70, 500 65"
-                fill="none"
-                stroke="#2563EB"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-
-              {/* Chart data points */}
-              <circle cx="180" cy="120" r="4.5" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.5" />
-              <circle cx="350" cy="95" r="4.5" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.5" />
-              <circle cx="500" cy="65" r="5" fill="#2563EB" stroke="#FFFFFF" strokeWidth="2.5" />
-            </svg>
-
-            {/* Floating Point Tag: 122 SP */}
-            <div className="chart-highlight-badge">
-              <span>122 SP</span>
-            </div>
-
-            {/* Bottom X-Axis Days */}
-            <div className="chart-x-labels">
-              <span>Day 1</span>
-              <span>Day 4</span>
-              <span>Day 8</span>
-              <span>Day 11</span>
-              <span>Day 14</span>
-            </div>
-          </div>
+          <BurndownChart />
         </div>
       </section>
 
@@ -827,6 +753,29 @@ export default function BoardPage() {
             </div>
 
             <form onSubmit={handleCreateCardSubmit} className="modal-form">
+              <div className="form-group">
+                <label className="form-label" htmlFor="newCardPbi">Story (PBI):</label>
+                <select
+                  id="newCardPbi"
+                  className="modern-input"
+                  value={newPbiId}
+                  onChange={(e) => setNewPbiId(e.target.value)}
+                >
+                  <option value="">Tanpa story (tidak masuk burndown sprint)</option>
+                  {sprints.map((sprint) => (
+                    <optgroup key={sprint.id} label={sprint.name}>
+                      {backlogItems
+                        .filter((item) => item.sprint === sprint.id)
+                        .map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.id} · {item.title.replace(/^Sebagai [^,]+, saya ingin /i, '').slice(0, 70)}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+
               <div className="form-group">
                 <label className="form-label">Judul Card:</label>
                 <input

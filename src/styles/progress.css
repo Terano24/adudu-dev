@@ -1,0 +1,33 @@
+/* Burndown sprint (PBI-016) */
+:root,
+html[data-theme='light'] { --bd-actual: #2563EB; --bd-ideal: #64748B; }
+html[data-theme='dark'] { --bd-actual: #4F7DF5; --bd-ideal: #94A3B8; }
+
+.bd-widget { display: grid; gap: 10px; min-width: 0; }
+.bd-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.bd-meta { color: var(--text-secondary); font-size: 0.75rem; }
+.bd-chart-wrap { min-width: 0; }
+.bd-svg { display: block; max-width: 100%; touch-action: pan-y; }
+.bd-svg:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+.bd-grid { stroke: var(--border-card); stroke-width: 1; }
+.bd-axis { fill: var(--text-secondary); font-family: var(--font-mono); font-size: 12px; }
+.bd-ideal { fill: none; stroke: var(--bd-ideal); stroke-width: 2; stroke-dasharray: 5 5; }
+.bd-actual { fill: none; stroke: var(--bd-actual); stroke-width: 2; stroke-linejoin: round; }
+.bd-dot { fill: var(--bd-actual); stroke: var(--bg-card); stroke-width: 2; }
+.bd-dot.is-focus { stroke-width: 2.5; }
+.bd-cursor { stroke: var(--text-secondary); stroke-width: 1; }
+.bd-tooltip { display: grid; gap: 2px; min-height: 58px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--bg-card-subtle); color: var(--text-secondary); font-size: 0.8125rem; }
+.bd-tooltip strong { color: var(--text-primary); }
+.bd-legend { display: flex; gap: 16px; color: var(--text-secondary); font-size: 0.8125rem; }
+.bd-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.bd-key { display: inline-block; width: 18px; border-top: 2px solid var(--bd-actual); }
+.bd-key.is-ideal { border-top: 2px dashed var(--bd-ideal); }
+.bd-note,
+.bd-empty { color: var(--text-secondary); font-size: 0.8125rem; }
+.bd-empty { padding: 24px 8px; text-align: center; }
+.bd-table summary { min-height: 32px; color: var(--color-primary); font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+html[data-theme='dark'] .bd-table summary { color: #93B4FF; }
+.bd-table table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 0.8125rem; }
+.bd-table th,
+.bd-table td { padding: 4px 6px; border-bottom: 1px solid var(--border-card); text-align: left; color: var(--text-primary); }
+.bd-table th { color: var(--text-secondary); font-weight: 600; }

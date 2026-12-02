@@ -1563,7 +1563,7 @@ html[data-theme="dark"] .points-badge-done {
 }
 
 /* ============================================================
-   4. Bottom Section: Recent Activity & Sprint Overview
+   4. Bottom Section: Recent Activity & Burndown Sprint
    ============================================================ */
 .dashboard-bottom-grid {
   display: grid;
@@ -1662,7 +1662,7 @@ html[data-theme="dark"] .activity-avatar-icon {
   white-space: nowrap;
 }
 
-/* Sprint Overview Chart */
+/* Kartu Burndown (lihat styles/progress.css) */
 .modern-select-input-sm {
   background-color: var(--bg-app);
   border: 1px solid var(--border-card);

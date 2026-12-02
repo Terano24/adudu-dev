@@ -1,1 +1,1 @@
-// TODO: fitur progress
+export { default as BurndownChart } from './BurndownChart.jsx'

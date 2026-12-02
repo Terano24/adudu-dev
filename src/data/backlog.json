@@ -372,7 +372,7 @@
       "priority": "Should",
       "points": 5,
       "sprint": 3,
-      "status": "To Do",
+      "status": "Done",
       "owner": "Aryo",
       "dependsOn": [
         "PBI-003"
