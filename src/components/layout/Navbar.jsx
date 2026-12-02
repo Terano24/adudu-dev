@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useTheme } from '../../context/ThemeContext.jsx'
+import { Link } from 'react-router-dom'
+import { useReplayTour } from '../../features/guide/WelcomeTour.jsx'
 import GlobalSearch from '../../features/search/GlobalSearch.jsx'
 import NotificationMenu from '../../features/notifications/NotificationMenu.jsx'
 import StatusBadge from '../common/StatusBadge.jsx'
@@ -13,6 +15,7 @@ export default function Navbar({
   const { user, logout, loginWithCredentials } = useAuth()
   const { isDark, toggleTheme } = useTheme()
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const replayTour = useReplayTour()
   const dropdownRef = useRef(null)
 
   // Close dropdown on outside click
@@ -195,6 +198,22 @@ export default function Navbar({
                   </>
                 )}
 
+
+                <div className="dropdown-help-links">
+                  <Link to="/panduan" className="dropdown-help-link" onClick={() => setIsDropdownOpen(false)}>
+                    Panduan pengguna
+                  </Link>
+                  <button
+                    type="button"
+                    className="dropdown-help-link"
+                    onClick={() => {
+                      setIsDropdownOpen(false)
+                      replayTour()
+                    }}
+                  >
+                    Ulangi tur
+                  </button>
+                </div>
 
                 <div className="dropdown-actions">
                   <button

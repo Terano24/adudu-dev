@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import Sidebar from './Sidebar.jsx'
 import Navbar from './Navbar.jsx'
 import MobileNav from './MobileNav.jsx'
+import WelcomeTour from '../../features/guide/WelcomeTour.jsx'
 
 export default function MainLayout({ children }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -45,6 +46,7 @@ export default function MainLayout({ children }) {
           onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
         />
         <main className="main-viewport-content">{children}</main>
+        <WelcomeTour />
       </div>
 
       {/* Floating reveal trigger when sidebar is collapsed/hidden */}

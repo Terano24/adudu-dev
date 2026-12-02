@@ -186,6 +186,16 @@ export default function Sidebar({ isCollapsed, onToggleSidebar }) {
               <span>Evaluasi</span>
             </NavLink>
           </li>
+          <li className="sidebar-nav-item">
+            <NavLink to="/panduan" className={({ isActive }) => `sidebar-nav-link ${isActive ? 'active' : ''}`}>
+              <svg className="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+                <path d="M12 17h.01" />
+              </svg>
+              <span>Panduan</span>
+            </NavLink>
+          </li>
         </ul>
       </nav>
 

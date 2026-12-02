@@ -15,6 +15,7 @@ const TelemetryPage = lazy(() => import('./pages/TelemetryPage.jsx'))
 const VaultPage = lazy(() => import('./pages/VaultPage.jsx'))
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage.jsx'))
 const EvaluationPage = lazy(() => import('./pages/EvaluationPage.jsx'))
+const GuidePage = lazy(() => import('./pages/GuidePage.jsx'))
 
 export default function App() {
   return (
@@ -88,6 +89,17 @@ export default function App() {
                   <ProtectedRoute>
                     <MainLayout>
                       <EvaluationPage />
+                    </MainLayout>
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/panduan"
+                element={
+                  <ProtectedRoute>
+                    <MainLayout>
+                      <GuidePage />
                     </MainLayout>
                   </ProtectedRoute>
                 }

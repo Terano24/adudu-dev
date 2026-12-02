@@ -9,9 +9,9 @@ const stack = []
 /**
  * Dialog aksesibel: tertutup dengan Esc dan klik backdrop, fokus terkunci di
  * dalam dialog, lalu kembali ke elemen pemicu setelah ditutup.
- * @param {{ labelledBy: string, onClose: () => void, children: React.ReactNode, className?: string, align?: 'center' | 'top' }} props
+ * @param {{ labelledBy: string, onClose: () => void, children: React.ReactNode, className?: string, align?: 'center' | 'top' | 'bottom', backdropClassName?: string }} props
  */
-export default function Modal({ labelledBy, onClose, children, className = '', align = 'center' }) {
+export default function Modal({ labelledBy, onClose, children, className = '', align = 'center', backdropClassName = '' }) {
   const dialogRef = useRef(/** @type {HTMLDivElement | null} */ (null))
   const openerRef = useRef(/** @type {HTMLElement | null} */ (null))
   const closeRef = useRef(onClose)
@@ -69,7 +69,7 @@ export default function Modal({ labelledBy, onClose, children, className = '', a
 
   return createPortal(
     <div
-      className={`sf-modal-backdrop ${align === 'top' ? 'is-top' : ''}`}
+      className={`sf-modal-backdrop ${align !== 'center' ? `is-${align}` : ''} ${backdropClassName}`}
       onMouseDown={(e) => {
         pressedBackdrop.current = e.target === e.currentTarget
       }}

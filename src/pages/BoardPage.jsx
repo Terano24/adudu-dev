@@ -22,6 +22,40 @@ function formatRelative(iso) {
   return days < 30 ? `${days} hari lalu` : new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+
+/** @type {React.SVGProps<SVGSVGElement>} */
+const iconProps = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' }
+
+/** Ikon kartu ringkasan, sama dengan desain awal (tanpa sparkline palsu). */
+const METRIC_ICONS = {
+  stories: (
+    <svg {...iconProps} stroke="#2563EB">
+      <rect width="8" height="8" x="3" y="3" rx="1.5" />
+      <path d="M7 11v4a2 2 0 0 0 2 2h4" />
+      <rect width="8" height="8" x="13" y="13" rx="1.5" />
+    </svg>
+  ),
+  points: (
+    <svg {...iconProps} stroke="#7C3AED" strokeWidth={2.5}>
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  ),
+  epics: (
+    <svg {...iconProps} stroke="#059669">
+      <path d="m12 2 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 12 9 5 9-5" />
+      <path d="m3 17 9 5 9-5" />
+    </svg>
+  ),
+  sprint: (
+    <svg {...iconProps} stroke="#EA580C">
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="6" />
+      <circle cx="12" cy="12" r="2" />
+    </svg>
+  ),
+}
+
 export default function BoardPage() {
   const { boardCards, backlogItems, sprints, addCard, updateCard, deleteCard, moveCard, resetToSeed, dodTemplate } = useData()
   const { can, user } = useAuth()
@@ -434,6 +468,9 @@ export default function BoardPage() {
         {metrics.map((metric) => (
           <div key={metric.key} className={`metric-overview-card card-theme-${metric.theme}`}>
             <div className="metric-left-content">
+              <div className={`metric-icon-bubble bubble-${metric.theme}`} aria-hidden="true">
+                {METRIC_ICONS[metric.key]}
+              </div>
               <div className="metric-info-text">
                 <span className="metric-card-title">{metric.label}</span>
                 <span className="metric-big-number">{metric.value}</span>

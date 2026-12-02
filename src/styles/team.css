@@ -64,7 +64,7 @@ html[data-theme='dark'] .tw-link.is-danger { color: #FF8A93; }
 .tw-actions-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--bg-card-subtle); font-size: 0.875rem; }
 
 .tw-filters { display: grid; gap: 8px; }
-.tw-search .modern-input { max-width: 420px; }
+.tw-search .modern-input { width: 100%; max-width: 420px; }
 .tw-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tw-tag { min-height: 32px; padding: 0 10px; border: 1px solid var(--border-card); border-radius: 9999px; color: var(--text-secondary); font-size: 0.8125rem; font-weight: 600; }
 .tw-tag[aria-pressed='true'] { border-color: var(--color-primary); background: var(--color-primary); color: #FFFFFF; }
@@ -81,3 +81,27 @@ html[data-theme='dark'] .tw-link.is-danger { color: #FF8A93; }
   .tw-step-links,
   .tw-manage { margin-left: 0; }
 }
+
+/* Panduan & tur (PBI-022) */
+.gd-controls { display: grid; gap: 10px; }
+.gd-search .modern-input { width: 100%; max-width: 480px; }
+.gd-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.gd-sections h2 { font-size: 1.05rem; font-weight: 700; }
+.gd-steps { display: grid; gap: 6px; margin-top: 10px; padding-left: 20px; font-size: 0.875rem; line-height: 1.55; }
+.gd-faq summary { min-height: 32px; font-weight: 600; cursor: pointer; }
+.gd-faq p { margin-top: 6px; color: var(--text-secondary); font-size: 0.875rem; }
+.tour-modal { max-width: 460px; }
+.tour-progress { color: var(--text-secondary); font-size: 0.8125rem; font-weight: 600; }
+.tour-title { margin: 4px 0 8px; font-size: 1.2rem; font-weight: 700; }
+.tour-body { color: var(--text-primary); font-size: 0.9rem; line-height: 1.6; }
+.tour-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 18px; }
+.tour-nav { display: inline-flex; gap: 8px; }
+.tour-highlight { outline: 3px solid #F59E0B; outline-offset: 4px; border-radius: 8px; box-shadow: 0 0 0 9999px rgba(3, 7, 18, 0.05); }
+.sf-modal-backdrop.is-tour { background: rgba(3, 7, 18, 0.25); }
+
+@media (max-width: 900px) {
+  .gd-sections { grid-template-columns: minmax(0, 1fr); }
+}
+.dropdown-help-links { display: grid; gap: 2px; }
+.dropdown-help-link { display: flex; align-items: center; min-height: 40px; padding: 0 8px; border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.875rem; font-weight: 600; text-align: left; }
+.dropdown-help-link:hover { background: var(--bg-card-subtle); }

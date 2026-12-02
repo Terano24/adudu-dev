@@ -13,6 +13,7 @@
 }
 
 .sf-modal-backdrop.is-top { align-items: flex-start; padding-top: 12vh; }
+.sf-modal-backdrop.is-bottom { align-items: flex-end; padding-bottom: 32px; }
 
 .sf-modal {
   width: 100%;
@@ -54,7 +55,7 @@
 .vt-search { flex: 1 1 260px; }
 .vt-select { display: grid; gap: 4px; color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; }
 .vt-select .modern-input,
-.vt-search .modern-input { min-height: 42px; }
+.vt-search .modern-input { width: 100%; min-height: 42px; }
 .vt-count { margin-left: auto; color: var(--text-secondary); font-size: 0.8125rem; }
 
 .vt-link { min-height: 32px; color: var(--color-primary); font-size: 0.875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

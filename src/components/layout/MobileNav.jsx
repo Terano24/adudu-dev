@@ -85,6 +85,13 @@ export default function MobileNav({ isOpen, onClose }) {
           >
             <span>Evaluasi</span>
           </NavLink>
+          <NavLink
+            to="/panduan"
+            className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+            onClick={onClose}
+          >
+            <span>Panduan</span>
+          </NavLink>
         </nav>
 
         <div className="mobile-nav-footer">
