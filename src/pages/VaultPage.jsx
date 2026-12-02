@@ -627,7 +627,7 @@ export default function VaultPage() {
                               onClick={() => {
                                 setActiveMenuDocId(null)
                                 navigator.clipboard?.writeText(window.location.href)
-                                alert(`Tautan dokumen "${doc.title}" berhasil disalin!`)
+                                window.alert(`Tautan dokumen "${doc.title}" berhasil disalin!`)
                               }}
                             >
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -985,7 +985,7 @@ export default function VaultPage() {
                 <button
                   type="button"
                   className="btn-download-pdf"
-                  onClick={() => alert(`Mengunduh berkas riset ${readingDoc.id} (${readingDoc.title})...`)}
+                  onClick={() => window.alert(`Mengunduh berkas riset ${readingDoc.id} (${readingDoc.title})...`)}
                 >
                   Unduh PDF
                 </button>

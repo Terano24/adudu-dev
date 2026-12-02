@@ -1,144 +1,79 @@
-import React, { createContext, useContext, useCallback } from 'react'
-import { useLocalStorage } from '../hooks/index.js'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { api } from '../services/api.js'
 import { ROLES, checkPermission } from '../utils/index.js'
 
-const AuthContext = createContext()
+const AuthContext = createContext(null)
 
 export { ROLES }
 
-export const STATIC_CREDENTIALS = [
-  {
-    username: 'admin',
-    password: 'admin',
-    name: 'Admin SenaFlow (PO)',
-    role: ROLES.ADMIN_PO,
-    division: 'Management & Operations',
-  },
-  {
-    username: 'anggota',
-    password: 'anggota',
-    name: 'Dian Permana (Developer)',
-    role: ROLES.TEAM_MEMBER,
-    division: 'Programming & Electrical',
-  },
-  {
-    username: 'alumni',
-    password: 'alumni',
-    name: 'Ir. Ahmad Reza (Alumni)',
-    role: ROLES.ALUMNI_REVIEWER,
-    division: 'Alumni Reviewer',
-  },
-]
-
-const DEFAULT_USERS = [
-  { id: 'u1', username: 'admin', name: 'Admin SenaFlow (PO)', role: ROLES.ADMIN_PO, division: 'Management & Operations' },
-  { id: 'u2', username: 'anggota', name: 'Dian Permana (Developer)', role: ROLES.TEAM_MEMBER, division: 'Programming & Electrical' },
-  { id: 'u3', username: 'alumni', name: 'Ir. Ahmad Reza (Alumni)', role: ROLES.ALUMNI_REVIEWER, division: 'Alumni Reviewer' },
-]
+/**
+ * Akun demo untuk development (password = username). Tidak ditampilkan di build
+ * production; akun sesungguhnya dibuat dengan `npm run user:create`.
+ */
+export const STATIC_CREDENTIALS = import.meta.env.DEV
+  ? [
+      { username: 'admin', password: 'admin', role: ROLES.ADMIN_PO },
+      { username: 'anggota', password: 'anggota', role: ROLES.TEAM_MEMBER },
+      { username: 'alumni', password: 'alumni', role: ROLES.ALUMNI_REVIEWER },
+    ]
+  : []
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useLocalStorage('antasena_user', null)
+  const [user, setUser] = useState(null)
+  const [status, setStatus] = useState('loading') // loading | ready | error
 
-  /**
-   * Autentikasi Kredensial Standar (Username & Password)
-   */
-  const loginWithCredentials = (username, password) => {
-    const cleanUser = (username || '').trim().toLowerCase()
-    const cleanPass = (password || '').trim()
-
-    const matched = STATIC_CREDENTIALS.find(
-      c => c.username.toLowerCase() === cleanUser && c.password === cleanPass
-    )
-
-    if (!matched) {
-      return {
-        success: false,
-        error: 'Username atau password salah. Periksa kredensial akun pengujian.',
-      }
+  const refresh = useCallback(async () => {
+    const result = await api('/auth/me')
+    if (result.success) {
+      setUser(result.user)
+      setStatus('ready')
+    } else {
+      setStatus(result.offline || result.status >= 500 ? 'error' : 'ready')
     }
+  }, [])
 
-    const activeUser = {
-      id: 'u_' + matched.username,
-      username: matched.username,
-      name: matched.name,
-      role: matched.role,
-      division: matched.division,
-      lastLogin: new Date().toISOString(),
-    }
+  useEffect(() => {
+    refresh()
+    const onUnauthorized = () => setUser(null)
+    window.addEventListener('senaflow:unauthorized', onUnauthorized)
+    return () => window.removeEventListener('senaflow:unauthorized', onUnauthorized)
+  }, [refresh])
 
-    setUser(activeUser)
-    return {
-      success: true,
-      user: activeUser,
-    }
-  }
+  const loginWithCredentials = useCallback(async (username, password) => {
+    const result = await api('/auth/login', { method: 'POST', body: { username, password } })
+    if (result.success) setUser(result.user)
+    return result
+  }, [])
 
-  const login = (roleOrUsername, passwordOrName = '') => {
-    // Jika dipanggil dengan role langsung (backward compatibility)
-    if (Object.values(ROLES).includes(roleOrUsername)) {
-      const role = roleOrUsername
-      const customName = passwordOrName
-      const defaultUser = DEFAULT_USERS.find(u => u.role === role) || {
-        id: 'u_' + Date.now(),
-        username: customName ? customName.toLowerCase().replace(/\s+/g, '.') : 'user',
-        name: customName || (role === ROLES.ADMIN_PO ? 'Admin SenaFlow' : role === ROLES.ALUMNI_REVIEWER ? 'Alumni Senior' : 'Anggota Tim'),
-        role,
-        division: role === ROLES.ADMIN_PO ? 'Management' : role === ROLES.ALUMNI_REVIEWER ? 'Alumni Reviewer' : 'Programming',
-      }
-
-      const activeUser = {
-        ...defaultUser,
-        name: customName || defaultUser.name,
-        role,
-        lastLogin: new Date().toISOString(),
-      }
-
-      setUser(activeUser)
-      return { success: true, user: activeUser }
-    }
-
-    // Pemanggilan kredensial username & password
-    return loginWithCredentials(roleOrUsername, passwordOrName)
-  }
-
-  const logout = () => {
+  const logout = useCallback(async () => {
+    await api('/auth/logout', { method: 'POST' })
     setUser(null)
-  }
+  }, [])
 
-  /**
-   * Evaluator Hak Akses Granular (RBAC) terpusat via checkPermission
-   */
-  const can = useCallback(
-    (action, resource) => {
-      return checkPermission(user?.role, action, resource)
-    },
-    [user?.role]
+  // Hanya untuk menyesuaikan tampilan; izin ditegakkan di server.
+  const can = useCallback((action, resource) => checkPermission(user?.role, action, resource), [user?.role])
+
+  const value = useMemo(
+    () => ({
+      user,
+      setUser,
+      status,
+      retry: refresh,
+      isAuthenticated: Boolean(user),
+      role: user?.role,
+      can,
+      loginWithCredentials,
+      logout,
+      staticCredentials: STATIC_CREDENTIALS,
+    }),
+    [user, status, refresh, can, loginWithCredentials, logout]
   )
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated: !!user,
-        role: user?.role,
-        login,
-        loginWithCredentials,
-        logout,
-        can,
-        availableRoles: Object.values(ROLES),
-        defaultUsers: DEFAULT_USERS,
-        staticCredentials: STATIC_CREDENTIALS,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  )
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {
   const context = useContext(AuthContext)
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider')
   return context
 }

@@ -8,7 +8,7 @@ export default function Navbar({
   isSidebarCollapsed,
   onToggleSidebar,
 }) {
-  const { user, logout, loginWithCredentials, isAuthenticated } = useAuth()
+  const { user, logout, loginWithCredentials } = useAuth()
   const { isDark, toggleTheme } = useTheme()
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const dropdownRef = useRef(null)
@@ -123,7 +123,7 @@ export default function Navbar({
             className="notif-btn"
             aria-label="Notifications"
             title="Pemberitahuan Sistem"
-            onClick={() => alert('Tidak ada notifikasi baru.')}
+            onClick={() => window.alert('Tidak ada notifikasi baru.')}
           >
             <svg
               width="20"
@@ -184,13 +184,15 @@ export default function Navbar({
 
                 <div className="dropdown-divider" />
 
+                {import.meta.env.DEV && (
+                  <>
                 <div className="dropdown-section-title">GANTI PERAN CEPAT</div>
                 <div className="dropdown-role-buttons">
                   <button
                     type="button"
                     className="role-switch-btn"
-                    onClick={() => {
-                      loginWithCredentials('admin', 'admin')
+                    onClick={async () => {
+                      await loginWithCredentials('admin', 'admin')
                       setIsDropdownOpen(false)
                     }}
                   >
@@ -202,8 +204,8 @@ export default function Navbar({
                   <button
                     type="button"
                     className="role-switch-btn"
-                    onClick={() => {
-                      loginWithCredentials('anggota', 'anggota')
+                    onClick={async () => {
+                      await loginWithCredentials('anggota', 'anggota')
                       setIsDropdownOpen(false)
                     }}
                   >
@@ -216,8 +218,8 @@ export default function Navbar({
                   <button
                     type="button"
                     className="role-switch-btn"
-                    onClick={() => {
-                      loginWithCredentials('alumni', 'alumni')
+                    onClick={async () => {
+                      await loginWithCredentials('alumni', 'alumni')
                       setIsDropdownOpen(false)
                     }}
                   >
@@ -230,6 +232,9 @@ export default function Navbar({
                 </div>
 
                 <div className="dropdown-divider" />
+                  </>
+                )}
+
 
                 <div className="dropdown-actions">
                   <button

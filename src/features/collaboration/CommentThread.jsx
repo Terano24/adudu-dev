@@ -16,9 +16,9 @@ export default function CommentThread({ card }) {
   const [error, setError] = useState('')
   const comments = card.comments || []
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    const result = addComment(card.id, text)
+    const result = await addComment(card.id, text)
     setError(result.success ? '' : result.error)
     if (result.success) setText('')
   }
@@ -47,9 +47,9 @@ export default function CommentThread({ card }) {
                   <button
                     type="button"
                     className="collab-link-btn is-danger"
-                    onClick={() => {
+                    onClick={async () => {
                       if (window.confirm('Hapus komentar ini?')) {
-                        const r = deleteComment(card.id, c.id)
+                        const r = await deleteComment(card.id, c.id)
                         setError(r.success ? '' : r.error)
                       }
                     }}

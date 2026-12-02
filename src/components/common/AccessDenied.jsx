@@ -2,6 +2,7 @@ import React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
 
+/** @param {{ title?: string, message?: string, requiredPermission?: string, onClose?: () => void }} props */
 export default function AccessDenied({
   title = 'Akses Ditolak (403 Forbidden)',
   message = 'Peran Anda saat ini tidak memiliki izin untuk melakukan aksi atau membuka halaman ini.',

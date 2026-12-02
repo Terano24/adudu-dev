@@ -43,8 +43,8 @@ function ApprovalBox({ card }) {
   const inReview = card.column === 'Review'
   const log = card.approvalLog || []
 
-  const decide = (decision) => {
-    const r = decideApproval(card.id, decision, reason)
+  const decide = async (decision) => {
+    const r = await decideApproval(card.id, decision, reason)
     setError(r.success ? '' : r.error)
     if (r.success) {
       setReason('')
@@ -148,9 +148,9 @@ export default function ReviewPanel({ card }) {
   const canReview = can('review', 'card')
   const reviewable = ['Review', 'Done'].includes(card.column)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    const r = upsertReview(card.id, rating, note)
+    const r = await upsertReview(card.id, rating, note)
     setError(r.success ? '' : r.error)
     setInfo(r.success ? (r.updated ? 'Review diperbarui.' : 'Review tersimpan.') : '')
   }

@@ -11,7 +11,7 @@ export default function LoginForm({
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setErrorMessage('')
 
@@ -26,7 +26,7 @@ export default function LoginForm({
     }
 
     setIsSubmitting(true)
-    const result = onLogin({ username, password, rememberMe })
+    const result = await onLogin({ username, password, rememberMe })
 
     if (result && !result.success) {
       setErrorMessage(result.error || 'Username atau password salah.')
@@ -217,7 +217,7 @@ export default function LoginForm({
             className="lp-forgot-link"
             onClick={(e) => {
               e.preventDefault()
-              alert('Silakan pilih salah satu akun pengujian demo di bagian bawah untuk login.')
+              window.alert('Silakan pilih salah satu akun pengujian demo di bagian bawah untuk login.')
             }}
           >
             Lupa password?
@@ -258,7 +258,7 @@ export default function LoginForm({
           type="button"
           className="lp-google-btn"
           onClick={() =>
-            alert('Fitur Single Sign-On (SSO) Google akan segera aktif. Silakan gunakan akun pengujian.')
+            window.alert('Fitur Single Sign-On (SSO) Google akan segera aktif. Silakan gunakan akun pengujian.')
           }
         >
           {/* Multi-color Google G icon */}

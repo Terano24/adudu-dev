@@ -143,9 +143,11 @@ assert(
 
 // AC 3: Data card tetap ada setelah halaman di-refresh
 const dataCtxFile = fs.readFileSync('src/context/DataContext.jsx', 'utf-8')
+const boardApiFile = fs.readFileSync('server/routes/board.js', 'utf-8')
+const migrationFile = fs.readFileSync('db/migrations/001_core.sql', 'utf-8')
 assert(
-  dataCtxFile.includes('antasena_board_cards'),
-  'AC 3: Data board disimpan ke localStorage ("antasena_board_cards") sehingga persisten saat di-refresh'
+  migrationFile.includes('create table cards') && dataCtxFile.includes("api('/board')"),
+  'AC 3: Data board disimpan di database (tabel cards) dan dimuat dari /api/board sehingga persisten saat di-refresh'
 )
 
 // AC 4: Jumlah card per kolom tampil di header kolom
@@ -171,8 +173,8 @@ assert(
 
 // AC 2: Status baru tersimpan dan tercatat waktunya
 assert(
-  dataCtxFile.includes('updatedAt: now') &&
-  dataCtxFile.includes('history:'),
+  boardApiFile.includes('insert into card_events') &&
+  boardApiFile.includes('updated_at = now()'),
   'AC 2: Mutasi status baru tersimpan dan riwayat waktu (history & updatedAt) tercatat'
 )
 
@@ -238,8 +240,9 @@ assert(
 // AC 3: Hanya PO yang dapat mengubah prioritas
 assert(
   backlogListFile.includes("user?.role !== 'Admin/PO'") &&
-  dataCtxFile.includes('updateBacklogPriority') &&
-  dataCtxFile.includes("user?.role !== 'Admin/PO'"),
+  boardApiFile.includes("requirePermission(user, 'prioritize', 'backlog')") &&
+  checkPermission('Anggota Tim', 'prioritize', 'backlog') === false &&
+  checkPermission('Alumni Reviewer', 'prioritize', 'backlog') === false,
   'AC 3: Validasi RBAC mutlak: Hanya Product Owner (Admin/PO) yang diizinkan mengubah prioritas MoSCoW'
 )
 

@@ -30,10 +30,10 @@ export default function DependencyPanel({ card }) {
     [boardCards, card]
   )
 
-  const handleAdd = (e) => {
+  const handleAdd = async (e) => {
     e.preventDefault()
     if (!selected) return
-    const result = addDependency(card.id, selected)
+    const result = await addDependency(card.id, selected)
     setError(result.success ? '' : result.error)
     if (result.success) setSelected('')
   }
@@ -76,8 +76,8 @@ export default function DependencyPanel({ card }) {
                   <button
                     type="button"
                     className="collab-link-btn is-danger"
-                    onClick={() => {
-                      const r = removeDependency(card.id, d.id)
+                    onClick={async () => {
+                      const r = await removeDependency(card.id, d.id)
                       setError(r.success ? '' : r.error)
                     }}
                     aria-label={`Hapus dependensi ke ${d.id}`}

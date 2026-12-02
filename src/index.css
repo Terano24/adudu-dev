@@ -6786,3 +6786,15 @@ html[data-theme="dark"] .comment-avatar {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Layar status saat sesi dimuat atau server tidak bisa dihubungi */
+.app-status-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100vh;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}

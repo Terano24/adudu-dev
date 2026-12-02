@@ -21,18 +21,19 @@ export default function DodChecklist({ card }) {
   const dod = getDodStatus(card, dodTemplate)
   const percent = dod.total ? Math.round((dod.done / dod.total) * 100) : 0
 
-  const run = (result) => {
+  const run = async (pending) => {
+    const result = await pending
     setError(result?.success ? '' : result?.error || '')
     return result?.success
   }
 
-  const handleAdd = (e) => {
+  const handleAdd = async (e) => {
     e.preventDefault()
-    if (run(addDodItem(newItem))) setNewItem('')
+    if (await run(addDodItem(newItem))) setNewItem('')
   }
 
-  const handleSaveEdit = (id) => {
-    if (run(updateDodItem(id, editing[id]))) {
+  const handleSaveEdit = async (id) => {
+    if (await run(updateDodItem(id, editing[id]))) {
       setEditing((prev) => {
         const next = { ...prev }
         delete next[id]

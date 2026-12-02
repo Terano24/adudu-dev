@@ -1,6 +1,6 @@
 import React from 'react'
 
-const HudPanel = React.memo(function HudPanel({
+const HudPanel = React.memo(/** @param {any} props */ function HudPanel({
   children,
   className = '',
   solid = false,

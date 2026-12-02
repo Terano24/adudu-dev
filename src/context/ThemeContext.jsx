@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect } from 'react'
 import { useLocalStorage } from '../hooks/index.js'
 
-const ThemeContext = createContext()
+const ThemeContext = createContext(null)
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useLocalStorage('antasena_theme', 'light')

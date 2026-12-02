@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react'
 
 const COLUMNS = ['To Do', 'In Progress', 'Review', 'Done']
 
-const KanbanCard = React.memo(function KanbanCard({
+const KanbanCard = React.memo(/** @param {any} props */ function KanbanCard({
   card,
   canMove,
   canDelete,

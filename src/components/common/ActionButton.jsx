@@ -1,6 +1,6 @@
 import React from 'react'
 
-const ActionButton = React.memo(function ActionButton({
+const ActionButton = React.memo(/** @param {any} props */ function ActionButton({
   children,
   variant = 'primary', // primary | secondary | danger
   size = 'md', // sm | md | lg

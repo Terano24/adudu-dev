@@ -1,7 +1,7 @@
 import React from 'react'
 
 const FormInput = React.forwardRef(function FormInput(
-  { label, error, className = '', id, size = 'md', ...props },
+  /** @type {any} */ { label, error, className = '', id, size = 'md', ...props },
   ref
 ) {
   const sizeClass = size === 'sm' ? 'input-field-sm' : 'input-field'

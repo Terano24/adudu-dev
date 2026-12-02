@@ -511,7 +511,7 @@ export default function TelemetryPage() {
               type="button"
               className="export-icon-btn"
               title="Unduh Data CSV Telemetri"
-              onClick={() => alert(`Mengunduh dataset log telemetri untuk ${selectedRun?.name || 'Sesi Uji'}...`)}
+              onClick={() => window.alert(`Mengunduh dataset log telemetri untuk ${selectedRun?.name || 'Sesi Uji'}...`)}
               aria-label="Export"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

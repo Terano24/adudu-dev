@@ -48,7 +48,7 @@ export default function BacklogEpicCard({
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(6) // Default 6 agar seluruh 6 item Sprint 1 langsung tampil
+  const [pageSize, setPageSize] = useState(/** @type {number | 'All'} */ (6)) // Default 6 agar seluruh 6 item Sprint 1 langsung tampil
   const [editingPriorityId, setEditingPriorityId] = useState(null)
 
   const meta = EPIC_METADATA[group.id] || {
@@ -430,7 +430,7 @@ export default function BacklogEpicCard({
               {/* Page size toggle */}
               <div className="page-size-toggle" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                 <span>Tampilkan:</span>
-                {[3, 6, 'All'].map((sz) => (
+                {/** @type {(number | 'All')[]} */ ([3, 6, 'All']).map((sz) => (
                   <button
                     key={sz}
                     type="button"

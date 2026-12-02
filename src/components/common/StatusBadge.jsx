@@ -26,7 +26,7 @@ const BADGE_MAP = {
   Product: 'badge-muted',
 }
 
-const StatusBadge = React.memo(function StatusBadge({
+const StatusBadge = React.memo(/** @param {any} props */ function StatusBadge({
   type,
   label,
   points,

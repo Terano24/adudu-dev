@@ -20,10 +20,9 @@ const COLUMN_THEMES = {
   },
 }
 
-const KanbanColumn = React.memo(function KanbanColumn({
+const KanbanColumn = React.memo(/** @param {any} props */ function KanbanColumn({
   colName,
   colCards,
-  totalPoints,
   canMove,
   canDelete,
   onMove,

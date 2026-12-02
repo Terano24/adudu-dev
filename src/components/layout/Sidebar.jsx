@@ -7,9 +7,6 @@ export default function Sidebar({ isCollapsed, onToggleSidebar }) {
   const { user } = useAuth()
   const { isDark, toggleTheme } = useTheme()
 
-  const userDisplayName = user?.name?.includes('(')
-    ? user.name.split('(')[0].trim()
-    : user?.name || 'Admin SenaFlow'
   const userRoleDisplay = user?.role === 'Admin/PO'
     ? 'SenaFlow (PO)'
     : user?.role === 'Anggota Tim'

@@ -11,10 +11,11 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const redirectPath = location.state?.from?.pathname || '/board'
+  const from = location.state?.from
+  const redirectPath = from ? `${from.pathname}${from.search || ''}` : '/board'
 
-  const handleLogin = ({ username, password }) => {
-    const result = loginWithCredentials(username, password)
+  const handleLogin = async ({ username, password }) => {
+    const result = await loginWithCredentials(username, password)
     if (result && result.success) {
       navigate(redirectPath, { replace: true })
     }

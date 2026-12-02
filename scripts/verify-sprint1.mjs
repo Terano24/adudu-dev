@@ -1,5 +1,4 @@
 import fs from 'fs'
-import path from 'path'
 
 console.log('--- Memulai Verifikasi PBI-006 & PBI-001 ---')
 

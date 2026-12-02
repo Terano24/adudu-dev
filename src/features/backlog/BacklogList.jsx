@@ -25,7 +25,7 @@ export default function BacklogList() {
 
   // Handle PO Priority Change (Kriteria PBI-005)
   const handleChangePriority = useCallback(
-    (itemId, newPriority) => {
+    async (itemId, newPriority) => {
       if (user?.role !== 'Admin/PO') {
         setDeniedActionMessage({
           title: 'Izin Ditolak: Hanya Product Owner (PO)',
@@ -37,7 +37,11 @@ export default function BacklogList() {
       }
 
       if (newPriority && updateBacklogPriority) {
-        updateBacklogPriority(itemId, newPriority)
+        const result = await updateBacklogPriority(itemId, newPriority)
+        if (!result.success) {
+          setDeniedActionMessage({ title: 'Prioritas tidak dapat diubah', message: result.error, requiredPermission: 'edit:priority' })
+          return
+        }
         setDetailModalItem((prev) =>
           prev && prev.id === itemId ? { ...prev, priority: newPriority } : prev
         )
@@ -146,7 +150,7 @@ export default function BacklogList() {
   }
 
   // Handle Submit Form User Story
-  const handleCreateStorySubmit = (e) => {
+  const handleCreateStorySubmit = async (e) => {
     e.preventDefault()
     if (!newTitle.trim()) return
 
@@ -156,7 +160,7 @@ export default function BacklogList() {
       .filter(Boolean)
 
     if (addBacklogItem) {
-      const result = addBacklogItem({
+      const result = await addBacklogItem({
         title: newTitle.trim(),
         epic: newEpic,
         priority: newPriority,
@@ -625,7 +629,7 @@ export default function BacklogList() {
                     id="storySprintSelect"
                     className="modal-select-input"
                     value={newSprint}
-                    onChange={(e) => setNewSprint(e.target.value)}
+                    onChange={(e) => setNewSprint(Number(e.target.value))}
                   >
                     <option value={1}>Sprint 1 (Aktif)</option>
                     <option value={2}>Sprint 2</option>
@@ -662,7 +666,7 @@ export default function BacklogList() {
                     id="storyPointsSelect"
                     className="modal-select-input"
                     value={newPoints}
-                    onChange={(e) => setNewPoints(e.target.value)}
+                    onChange={(e) => setNewPoints(Number(e.target.value))}
                   >
                     <option value={1}>1 Point</option>
                     <option value={2}>2 Points</option>

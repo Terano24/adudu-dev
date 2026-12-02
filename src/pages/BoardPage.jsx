@@ -16,7 +16,7 @@ export default function BoardPage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [detailCard, setDetailCard] = useState(null)
   const [isEditingCard, setIsEditingCard] = useState(false)
-  const [editCardForm, setEditCardForm] = useState({})
+  const [editCardForm, setEditCardForm] = useState(/** @type {any} */ ({}))
   const [deniedActionMessage, setDeniedActionMessage] = useState(null)
   const [divisionFilter, setDivisionFilter] = useState('All')
   const [assigneeFilter, setAssigneeFilter] = useState('All')
@@ -58,9 +58,9 @@ export default function BoardPage() {
   }
 
   // Handle Submit Form Card
-  const handleCreateCardSubmit = (e) => {
+  const handleCreateCardSubmit = async (e) => {
     e.preventDefault()
-    const result = addCard({
+    const result = await addCard({
       title: newTitle,
       description: newDesc,
       column: newColumn,
@@ -89,7 +89,7 @@ export default function BoardPage() {
 
   // Handle Hapus Card
   const handleDeleteCard = useCallback(
-    (cardId, cardTitle) => {
+    async (cardId, cardTitle) => {
       if (!can('delete', 'card')) {
         setDeniedActionMessage({
           title: 'Izin Ditolak: Tidak Dapat Menghapus Card',
@@ -99,16 +99,18 @@ export default function BoardPage() {
         return
       }
 
-      if (window.confirm(`Hapus card "${cardTitle}"?`)) {
-        deleteCard(cardId)
+      if (!window.confirm(`Hapus card "${cardTitle}"?`)) return
+      const result = await deleteCard(cardId)
+      if (!result.success) {
+        showToast({ title: `${cardId} tidak dapat dihapus`, reasons: [result.error], cardId: null })
       }
     },
-    [can, deleteCard]
+    [can, deleteCard, showToast]
   )
 
   // Handle Pindah Kolom
   const handleMoveColumn = useCallback(
-    (cardId, currentColumn, nextColumn) => {
+    async (cardId, currentColumn, nextColumn) => {
       if (!can('move', 'card')) {
         setDeniedActionMessage({
           title: 'Izin Ditolak: Tidak Dapat Memindahkan Card',
@@ -117,7 +119,7 @@ export default function BoardPage() {
         })
         return
       }
-      const result = moveCard(cardId, nextColumn)
+      const result = await moveCard(cardId, nextColumn)
       if (!result.success) {
         showToast({
           title: `${cardId} belum bisa dipindah ke ${nextColumn}`,
@@ -151,7 +153,7 @@ export default function BoardPage() {
   }, [])
 
   // Handle Simpan Perubahan Card (PBI-002: Card dapat diubah)
-  const handleSaveCardEdit = (e) => {
+  const handleSaveCardEdit = async (e) => {
     e.preventDefault()
     if (!can('edit', 'card')) {
       setDeniedActionMessage({
@@ -164,7 +166,7 @@ export default function BoardPage() {
     }
 
     if (detailCard && updateCard) {
-      const result = updateCard(detailCard.id, {
+      const result = await updateCard(detailCard.id, {
         title: editCardForm.title,
         description: editCardForm.description,
         column: editCardForm.column,
@@ -569,14 +571,18 @@ export default function BoardPage() {
                 <span>Tambah Card</span>
               </button>
 
-              <button
+              {import.meta.env.DEV && can('manage', 'system') && (
+                <button
                 type="button"
                 className="btn-reset-seed-secondary hud-reset-btn"
-                onClick={resetToSeed}
+                onClick={async () => {
+                  if (window.confirm('Reset semua data Board dan Backlog ke data awal?')) await resetToSeed()
+                }}
                 title="Kembalikan data card ke bawaan awal"
               >
                 <span>Reset Seed</span>
               </button>
+              )}
             </div>
           </div>
 
@@ -882,7 +888,7 @@ export default function BoardPage() {
                   <select
                     className="modern-input"
                     value={newPoints}
-                    onChange={(e) => setNewPoints(e.target.value)}
+                    onChange={(e) => setNewPoints(Number(e.target.value))}
                   >
                     {[1, 2, 3, 5, 8, 13, 21].map((p) => (
                       <option key={p} value={p}>
