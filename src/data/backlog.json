@@ -391,7 +391,7 @@
       "priority": "Could",
       "points": 3,
       "sprint": 3,
-      "status": "To Do",
+      "status": "Done",
       "owner": "Dimas",
       "dependsOn": [
         "PBI-008"

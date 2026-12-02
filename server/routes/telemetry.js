@@ -2,6 +2,7 @@ import { requirePermission } from '../access.js'
 import { query, transaction } from '../db.js'
 import { badRequest, notFound, requireText } from '../http.js'
 import { route } from '../router.js'
+import { notifyComment, notifyReview } from '../notify.js'
 
 const RUN_COLUMNS = `
   r.id, r.name, r.vehicle_id as "vehicleId", r.circuit, r.driver, r.lap_length_km as "lapLengthKm",
@@ -82,18 +83,21 @@ route('POST', '/telemetry/runs/:id/comments', async ({ user, params, body }) => 
       lap = Number(data.lap)
       if (!Number.isInteger(lap) || lap < 1 || lap > Math.max(1, run.lap_count + 1)) throw badRequest('Lap tidak ada di run ini.')
     }
+    let parentAuthorId = null
     if (data.parentId) {
       const { rows } = await client.query(
-        "select id from comments where id = $1 and target_type = 'run' and target_id = $2",
+        "select id, author_id from comments where id = $1 and target_type = 'run' and target_id = $2",
         [data.parentId, run.id]
       )
       if (!rows[0]) throw badRequest('Komentar yang dibalas tidak ditemukan.')
+      parentAuthorId = rows[0].author_id
     }
     const { rows } = await client.query(
       `insert into comments (target_type, target_id, parent_id, body, time_sec, lap, author_id, author_username, author_name, author_role)
        values ('run', $1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
       [run.id, data.parentId || null, text, timeSec, lap, user.id, user.username, user.name, user.role]
     )
+    await notifyComment(client, user, { targetType: 'run', targetId: run.id, text, commentId: rows[0].id, parentAuthorId })
     return { success: true, commentId: rows[0].id, feedback: await loadFeedback(client, run.id) }
   })
 })
@@ -114,6 +118,7 @@ route('PUT', '/telemetry/runs/:id/review', async ({ user, params, body }) => {
        returning (xmax <> 0) as updated`,
       [run.id, user.id, value, content]
     )
+    await notifyReview(client, user, { targetType: 'run', targetId: run.id, rating: value })
     return { success: true, updated: rows[0].updated, feedback: await loadFeedback(client, run.id) }
   })
 })

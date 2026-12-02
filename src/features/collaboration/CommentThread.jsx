@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useData } from '../../context/DataContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
+import MentionHint from '../notifications/MentionHint.jsx'
 import { formatDateTime, initials } from './format.js'
 
 /**
@@ -80,7 +81,7 @@ export default function CommentThread({ card }) {
         />
         <div className="comment-form-foot">
           <span className="collab-note">
-            Sebagai <strong>{user?.name}</strong> ({user?.role}) · Ctrl/⌘ + Enter untuk kirim
+            Sebagai <strong>{user?.name}</strong> ({user?.role}) · Ctrl/⌘ + Enter untuk kirim · <MentionHint />
           </span>
           <button type="submit" className="btn-submit-primary" disabled={!text.trim()}>
             Kirim

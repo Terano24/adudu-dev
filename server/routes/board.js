@@ -5,6 +5,7 @@ import { loadBoard, loadCard } from '../board.js'
 import { nextId, transaction } from '../db.js'
 import { badRequest, conflict, forbidden, notFound, optionalText, requireText } from '../http.js'
 import { route } from '../router.js'
+import { notifyApprovalDecision, notifyApprovalRequest, notifyAssigned, notifyComment, notifyReview } from '../notify.js'
 import { seedBase, seedDemoBoard } from '../../db/seed/core.mjs'
 
 const COLUMNS = ['To Do', 'In Progress', 'Review', 'Done']
@@ -51,6 +52,7 @@ function assertCanMove(card, target, template) {
 }
 
 async function recordMove(client, card, target, user) {
+  if (target === 'Review') await notifyApprovalRequest(client, user, { cardId: card.id, title: card.title })
   await client.query(
     'insert into card_events (card_id, from_column, to_column, actor_id, actor_name) values ($1,$2,$3,$4,$5)',
     [card.id, card.column, target, user.id, user.name]
@@ -94,6 +96,8 @@ route('POST', '/cards', async ({ user, body }) => {
         fields.assignee || 'Belum Ditugaskan', fields.points || 5, fields.priority || 'Must', fields.deadline || null, user.id,
       ]
     )
+    if (fields.assignee) await notifyAssigned(client, user, { cardId: id, title: fields.title, assignee: fields.assignee })
+    if (fields.column === 'Review') await notifyApprovalRequest(client, user, { cardId: id, title: fields.title })
     return withBoard(client, { cardId: id })
   })
 })
@@ -110,6 +114,9 @@ route('PATCH', '/cards/:id', async ({ user, params, body }) => {
     }
     // Hanya kolom yang diizinkan; DoD, persetujuan, dan riwayat punya endpoint sendiri.
     const map = { title: 'title', description: 'description', division: 'division', assignee: 'assignee', points: 'points', priority: 'priority', deadline: 'deadline' }
+    if (fields.assignee !== undefined && fields.assignee !== card.assignee) {
+      await notifyAssigned(client, user, { cardId: card.id, title: fields.title || card.title, assignee: fields.assignee })
+    }
     const entries = Object.entries(map).filter(([key]) => fields[key] !== undefined)
     if (entries.length > 0) {
       const sets = entries.map(([, column], i) => `${column} = $${i + 2}`).join(', ')
@@ -153,13 +160,16 @@ route('POST', '/cards/:id/comments', async ({ user, params, body }) => {
   const content = requireText(text, 'Komentar', 4000)
   return transaction(async (client) => {
     await getCardOr404(client, params.id)
+    let parentAuthorId = null
     if (parentId) {
       const { rows } = await client.query(
-        "select id from comments where id = $1 and target_type = 'card' and target_id = $2",
+        "select id, author_id from comments where id = $1 and target_type = 'card' and target_id = $2",
         [parentId, params.id]
       )
       if (!rows[0]) throw badRequest('Komentar yang dibalas tidak ditemukan.')
+      parentAuthorId = rows[0].author_id
     }
+    await notifyComment(client, user, { targetType: 'card', targetId: params.id, text: content, parentAuthorId })
     await client.query(
       `insert into comments (target_type, target_id, parent_id, body, author_id, author_username, author_name, author_role)
        values ('card', $1, $2, $3, $4, $5, $6, $7)`,
@@ -202,6 +212,7 @@ route('PUT', '/cards/:id/review', async ({ user, params, body }) => {
        returning (xmax <> 0) as updated`,
       [card.id, user.id, value, content]
     )
+    await notifyReview(client, user, { targetType: 'card', targetId: card.id, rating: value })
     return withBoard(client, { updated: rows[0].updated })
   })
 })
@@ -221,6 +232,7 @@ route('POST', '/cards/:id/approval', async ({ user, params, body }) => {
        values ($1,$2,$3,$4,$5,$6,$7)`,
       [card.id, decision, content, user.id, user.username, user.name, user.role]
     )
+    await notifyApprovalDecision(client, user, { cardId: card.id, decision, reason: content })
     return withBoard(client)
   })
 })

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useData } from '../context/DataContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import AccessDenied from '../components/common/AccessDenied.jsx'
@@ -150,10 +151,28 @@ export default function BoardPage() {
     setIsEditingCard(false)
   }, [])
 
+  const [searchParams, setSearchParams] = useSearchParams()
   const handleCloseDetailCard = useCallback(() => {
     setDetailCard(null)
     setIsEditingCard(false)
-  }, [])
+    // Hapus ?card= dari URL (dari notifikasi) agar card tidak terbuka lagi saat halaman dimuat ulang.
+    setSearchParams((current) => {
+      if (!current.has('card')) return current
+      const next = new URLSearchParams(current)
+      next.delete('card')
+      next.delete('tab')
+      return next
+    }, { replace: true })
+  }, [setSearchParams])
+
+  // Buka card dari tautan notifikasi: /board?card=CARD-001&tab=comments
+  const linkedCardId = searchParams.get('card')
+  const linkedTab = searchParams.get('tab')
+  useEffect(() => {
+    if (!linkedCardId) return
+    const card = boardCards.find((c) => c.id === linkedCardId)
+    if (card && detailCard?.id !== card.id) handleOpenDetailCard(card, linkedTab || undefined)
+  }, [linkedCardId, linkedTab, boardCards, detailCard?.id, handleOpenDetailCard])
 
   // Handle Simpan Perubahan Card (PBI-002: Card dapat diubah)
   const handleSaveCardEdit = async (e) => {

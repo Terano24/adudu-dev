@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { api } from '../../services/api.js'
+import MentionHint from '../notifications/MentionHint.jsx'
 import { formatDuration, formatNumber } from './telemetryMath.js'
 
 const formatDateTime = (iso) =>
@@ -113,6 +114,7 @@ function CommentForm({ runId, parentId, anchor, onSaved, onCancel, autoFocus }) 
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
+      <MentionHint />
       <div className="rf-form-foot">
         {!parentId && anchor && (
           <label className="rf-attach">
