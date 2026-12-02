@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useCallback, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useData } from '../../context/DataContext.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import AccessDenied from '../../components/common/AccessDenied.jsx'
@@ -126,9 +127,24 @@ export default function BacklogList() {
     setDetailModalItem(item)
   }, [])
 
+  const [searchParams, setSearchParams] = useSearchParams()
   const handleCloseDetailModal = useCallback(() => {
     setDetailModalItem(null)
-  }, [])
+    setSearchParams((current) => {
+      if (!current.has('story')) return current
+      const next = new URLSearchParams(current)
+      next.delete('story')
+      return next
+    }, { replace: true })
+  }, [setSearchParams])
+
+  // Buka story dari pencarian global: /backlog?story=PBI-010
+  const linkedStoryId = searchParams.get('story')
+  useEffect(() => {
+    if (!linkedStoryId) return
+    const item = backlogItems.find((i) => i.id === linkedStoryId)
+    if (item) setDetailModalItem(item)
+  }, [linkedStoryId, backlogItems])
 
   const handleResetFilters = useCallback(() => {
     setSprintFilter('All')

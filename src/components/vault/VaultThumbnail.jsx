@@ -1,8 +1,9 @@
 import React from 'react'
 
+/** Gambar dekoratif per bidang; tombol judul di kartu tetap jadi cara utama membuka detail. */
 export default function VaultThumbnail({ type, title, onOpen }) {
   return (
-    <div className="vault-thumbnail-wrap" onClick={onOpen} title={`Buka berkas: ${title}`}>
+    <div className="vault-thumbnail-wrap" onClick={onOpen} title={`Buka detail: ${title}`} aria-hidden="true">
       {type === 'suspension' && (
         <svg viewBox="0 0 100 100" fill="none" className="vault-thumb-svg">
           <rect width="100" height="100" rx="8" fill="#0B1329" />

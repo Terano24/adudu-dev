@@ -5,6 +5,7 @@ import App from './App.jsx'
 import './index.css'
 import './styles/telemetry.css'
 import './styles/progress.css'
+import './styles/vault.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

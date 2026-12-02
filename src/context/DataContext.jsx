@@ -1,6 +1,4 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { useLocalStorage } from '../hooks/index.js'
-import { SEED_TELEMETRY_RUNS, SEED_VAULT_DOCUMENTS } from '../data/seedData.js'
 import { api } from '../services/api.js'
 import { useAuth } from './AuthContext.jsx'
 
@@ -20,9 +18,6 @@ export function DataProvider({ children }) {
   const [status, setStatus] = useState('idle') // idle | loading | ready | error
   const [loadError, setLoadError] = useState(null)
 
-  // Telemetry dan Vault masih memakai data lokal sampai PBI-014 dan PBI-018.
-  const [telemetryRuns] = useState(SEED_TELEMETRY_RUNS)
-  const [vaultDocs, setVaultDocs] = useLocalStorage('antasena_vault_docs', SEED_VAULT_DOCUMENTS)
 
   const reload = useCallback(async () => {
     const result = await api('/board')
@@ -90,23 +85,6 @@ export function DataProvider({ children }) {
     [mutate, reload]
   )
 
-  // Vault lokal (dipindah ke server di PBI-018).
-  const vaultActions = useMemo(
-    () => ({
-      addVaultDoc: (data) => {
-        const nextNumber = Math.max(0, ...vaultDocs.map((d) => Number(String(d.id).split('-')[1]) || 0)) + 1
-        const doc = { status: 'Verified', tags: [], ...data, id: `DOC-${String(nextNumber).padStart(3, '0')}` }
-        setVaultDocs((prev) => [doc, ...prev])
-        return { success: true, doc }
-      },
-      deleteVaultDoc: (id) => {
-        setVaultDocs((prev) => prev.filter((d) => d.id !== id))
-        return { success: true }
-      },
-    }),
-    [vaultDocs, setVaultDocs]
-  )
-
   const value = useMemo(
     () => ({
       ...board,
@@ -114,12 +92,9 @@ export function DataProvider({ children }) {
       backlogItems: board.backlogItems,
       status,
       loadError,
-      telemetryRuns,
-      vaultDocs,
       ...actions,
-      ...vaultActions,
     }),
-    [board, status, loadError, telemetryRuns, vaultDocs, actions, vaultActions]
+    [board, status, loadError, actions]
   )
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>

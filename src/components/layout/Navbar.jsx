@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useTheme } from '../../context/ThemeContext.jsx'
+import GlobalSearch from '../../features/search/GlobalSearch.jsx'
 import NotificationMenu from '../../features/notifications/NotificationMenu.jsx'
 import StatusBadge from '../common/StatusBadge.jsx'
 
@@ -91,28 +92,8 @@ export default function Navbar({
             </svg>
           </button>
 
-          <div className="topbar-search-box">
-            <svg
-              className="search-icon"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <input
-              type="text"
-              className="search-input"
-              placeholder="Search..."
-              aria-label="Search"
-            />
-            <kbd className="search-shortcut">⌘ K</kbd>
+          <div className="topbar-search-slot">
+            <GlobalSearch />
           </div>
         </div>
 

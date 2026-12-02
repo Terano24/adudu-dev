@@ -410,7 +410,7 @@
       "priority": "Must",
       "points": 8,
       "sprint": 4,
-      "status": "To Do",
+      "status": "Done",
       "owner": "Ibra",
       "dependsOn": [
         "PBI-001"

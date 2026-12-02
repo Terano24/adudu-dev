@@ -1,4 +1,4 @@
-import { SEED_BACKLOG, SEED_BOARD_CARDS } from '../../src/data/seedData.js'
+import { SEED_BACKLOG, SEED_BOARD_CARDS, SEED_VAULT_DOCUMENTS } from '../../src/data/seedData.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -133,6 +133,18 @@ export async function seedDemoTelemetry(client) {
   }
 }
 
+/** Dokumen Vault contoh (fiktif, ditandai is_sample). */
+export async function seedDemoVault(client) {
+  const { rows } = await client.query("select id from users where username = 'admin'")
+  for (const doc of SEED_VAULT_DOCUMENTS) {
+    await client.query(
+      `insert into vault_documents (id, title, abstract, category, year, author, tags, status, is_sample, created_by)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,true,$9) on conflict (id) do nothing`,
+      [doc.id, doc.title, doc.summary, doc.category, doc.year, doc.author, doc.tags, doc.status, rows[0]?.id ?? null]
+    )
+  }
+}
+
 /** Seed awal. Akun dan data demo hanya dibuat jika SEED_DEMO=true. */
 export async function seedCore(client, { demo = process.env.SEED_DEMO === 'true' } = {}) {
   await seedBase(client)
@@ -140,4 +152,5 @@ export async function seedCore(client, { demo = process.env.SEED_DEMO === 'true'
   await seedDemoUsers(client)
   await seedDemoBoard(client)
   await seedDemoTelemetry(client)
+  await seedDemoVault(client)
 }
