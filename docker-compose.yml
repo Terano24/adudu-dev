@@ -1,0 +1,25 @@
+# Layanan lokal untuk pengembangan SenaFlow.
+#   docker compose up -d mqtt      broker MQTT (TCP 1883, WebSocket 9001)
+#   docker compose up -d db        Postgres di port 54329 (jika belum punya Postgres lokal)
+services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./simulator/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: senaflow
+      POSTGRES_PASSWORD: senaflow
+      POSTGRES_DB: senaflow_dev
+    ports:
+      - "54329:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:

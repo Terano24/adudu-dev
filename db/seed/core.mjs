@@ -1,5 +1,11 @@
 import { SEED_BACKLOG, SEED_BOARD_CARDS } from '../../src/data/seedData.js'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { hashPassword } from '../../server/passwords.js'
+import { prepareRun, saveRun } from '../telemetry.mjs'
+
+const TELEMETRY_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'telemetry')
 
 /** Sprint 14 hari berurutan. */
 export const SEED_SPRINTS = [
@@ -119,10 +125,19 @@ export async function seedDemoBoard(client) {
   }
 }
 
+/** Run telemetri contoh (hasil simulator, data palsu) untuk mode Replay. */
+export async function seedDemoTelemetry(client) {
+  for (const file of fs.readdirSync(TELEMETRY_DIR).filter((f) => f.endsWith('.json')).sort()) {
+    const data = JSON.parse(fs.readFileSync(path.join(TELEMETRY_DIR, file), 'utf8'))
+    await saveRun(client, prepareRun(data), { replace: true })
+  }
+}
+
 /** Seed awal. Akun dan data demo hanya dibuat jika SEED_DEMO=true. */
 export async function seedCore(client, { demo = process.env.SEED_DEMO === 'true' } = {}) {
   await seedBase(client)
   if (!demo) return
   await seedDemoUsers(client)
   await seedDemoBoard(client)
+  await seedDemoTelemetry(client)
 }

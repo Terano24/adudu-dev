@@ -21,3 +21,9 @@ anti-slop/
 AGENTS.md
 skills-lock.json
 .vercel
+
+# Simulator & tes
+simulator/.venv/
+simulator/__pycache__/
+playwright-report/
+test-results/
