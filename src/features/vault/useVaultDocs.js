@@ -59,5 +59,11 @@ export function useVaultDocs() {
     return result
   }, [])
 
-  return { docs, error, reload: load, save, update, remove, removeFile, setDocs }
+  const removeSamples = useCallback(async () => {
+    const result = await api('/vault/samples', { method: 'DELETE' })
+    if (result.success) setDocs((current) => (current || []).filter((d) => !d.isSample))
+    return result
+  }, [])
+
+  return { docs, error, reload: load, save, update, remove, removeFile, removeSamples, setDocs }
 }

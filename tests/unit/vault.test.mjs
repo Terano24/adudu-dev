@@ -90,3 +90,26 @@ test('daftar dokumen tidak memuat isi berkas', async () => {
   assert.ok(data.docs.every((d) => !('file_data' in d) && !('fileData' in d)))
   assert.ok(data.docs.some((d) => d.isSample))
 })
+
+test('data contoh: 18 dokumen di semua bidang, 2023-2026, semua status, dengan PDF', async () => {
+  const { data } = await call('GET', '/vault/docs', { cookie: as.admin })
+  const samples = data.docs.filter((d) => d.isSample)
+  assert.ok(samples.length >= 15)
+  assert.equal(new Set(samples.map((d) => d.category)).size, 6)
+  assert.deepEqual([...new Set(samples.map((d) => d.year))].sort(), [2023, 2024, 2025, 2026])
+  assert.deepEqual([...new Set(samples.map((d) => d.status))].sort(), ['Draft', 'In Review', 'Verified'])
+  assert.ok(samples.every((d) => d.fileName && d.fileSize > 0))
+  const file = await call('GET', `/vault/docs/${samples[0].id}/file`, { cookie: as.alumni })
+  assert.equal(file.data.subarray(0, 5).toString(), '%PDF-')
+  assert.match(file.data.toString('latin1'), /DOKUMEN CONTOH .*FIKTIF/)
+})
+
+test('hapus massal contoh hanya untuk Admin/PO dan tidak menyentuh dokumen asli', async () => {
+  assert.equal((await call('DELETE', '/vault/samples', { cookie: as.anggota })).status, 403)
+  const before = (await call('GET', '/vault/docs', { cookie: as.admin })).data.docs
+  const removed = await call('DELETE', '/vault/samples', { cookie: as.admin })
+  const after = (await call('GET', '/vault/docs', { cookie: as.admin })).data.docs
+  assert.equal(removed.data.deleted, before.filter((d) => d.isSample).length)
+  assert.equal(after.length, before.filter((d) => !d.isSample).length)
+  assert.ok(after.every((d) => !d.isSample))
+})

@@ -33,8 +33,8 @@ function relatedDocs(doc, docs) {
 }
 
 export default function VaultPage() {
-  const { can } = useAuth()
-  const { docs, error, reload, save, update, remove } = useVaultDocs()
+  const { can, user } = useAuth()
+  const { docs, error, reload, save, update, remove, removeSamples } = useVaultDocs()
   const [params, setParams] = useSearchParams()
   const [formDoc, setFormDoc] = useState(/** @type {any} */ (null)) // null = tertutup, {} = baru, doc = ubah
   const [notice, setNotice] = useState(null)
@@ -99,6 +99,13 @@ export default function VaultPage() {
   const openedDoc = allDocs.find((d) => d.id === openId)
   const verified = allDocs.filter((d) => d.status === 'Verified').length
   const categoriesUsed = new Set(allDocs.map((d) => d.category)).size
+  const sampleCount = allDocs.filter((d) => d.isSample).length
+
+  const handleRemoveSamples = async () => {
+    if (!window.confirm(`Hapus semua ${sampleCount} dokumen contoh (fiktif)? Dokumen asli tidak ikut terhapus.`)) return
+    const result = await removeSamples()
+    setNotice(result.success ? { ok: true, text: `${result.deleted} dokumen contoh dihapus.` } : { ok: false, text: result.error })
+  }
 
   const handleDelete = async (doc) => {
     if (!window.confirm(`Hapus dokumen "${doc.title}"? Tindakan ini tidak bisa dibatalkan.`)) return
@@ -124,6 +131,19 @@ export default function VaultPage() {
           </button>
         )}
       </section>
+
+      {sampleCount > 0 && (
+        <div className="vt-sample-bar">
+          <p>
+            <strong>{sampleCount} dokumen contoh</strong> (fiktif, berlabel “Contoh”) dipakai untuk mencoba fitur Vault.
+          </p>
+          {user?.role === 'Admin/PO' && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={handleRemoveSamples}>
+              Hapus semua contoh
+            </button>
+          )}
+        </div>
+      )}
 
       {notice && (
         <p className={notice.ok ? 'vt-notice' : 'vt-error'} role={notice.ok ? 'status' : 'alert'}>

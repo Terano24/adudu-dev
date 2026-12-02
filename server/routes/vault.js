@@ -176,3 +176,10 @@ route('GET', '/vault/docs/:id/file', async ({ res, user, params, query: search }
   res.setHeader('Cache-Control', 'private, no-store')
   res.end(rows[0].file_data)
 })
+
+/** Hapus massal semua dokumen contoh (PBI-019), khusus Admin/PO. */
+route('DELETE', '/vault/samples', async ({ user }) => {
+  if (!isAdmin(user)) throw forbidden('Hanya Admin/PO yang dapat menghapus data contoh.')
+  const { rowCount } = await query('delete from vault_documents where is_sample = true')
+  return { success: true, deleted: rowCount }
+})

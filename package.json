@@ -13,6 +13,7 @@
     "db:seed": "node scripts/db.mjs seed",
     "db:reset": "node scripts/db.mjs reset --yes",
     "telemetry:import": "node scripts/telemetry-import.mjs",
+    "seed:vault": "node scripts/seed-vault.mjs",
     "test:sim": "python3 -m unittest discover simulator",
     "test": "python3 -m unittest discover simulator 2>&1 | tail -1 && node --test --test-concurrency=1 \"tests/unit/*.test.mjs\" && node scripts/verify-sprint1.mjs && node scripts/verify-all-pbi.mjs && node scripts/verify-sprint2.mjs && node scripts/verify-login-refactor.mjs"
   },

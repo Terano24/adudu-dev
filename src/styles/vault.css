@@ -183,3 +183,7 @@ html[data-theme='dark'] .gs-option-id { color: #93B4FF; }
 }
 
 .topbar-search-slot { flex: 1; min-width: 0; }
+
+/* Data contoh (PBI-019) */
+.vt-sample-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border: 1px dashed var(--text-secondary); border-radius: var(--radius-md); color: var(--text-secondary); font-size: 0.875rem; }
+.vt-sample-bar strong { color: var(--text-primary); }
