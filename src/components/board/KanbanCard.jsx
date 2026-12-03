@@ -96,16 +96,6 @@ const KanbanCard = React.memo(/** @param {any} props */ function KanbanCard({
     new Date(card.deadline) < new Date() &&
     card.column !== 'Done'
 
-  const pointsText = card.points ? `${card.points} PT` : '5 PT'
-
-  // Dynamic badge color based on column matching reference mockup
-  const pointsBadgeClass =
-    card.column === 'Review'
-      ? 'points-badge-review'
-      : card.column === 'Done'
-      ? 'points-badge-done'
-      : 'points-badge-purple'
-
   // Get initials for assignee avatar
   const assigneeInitials = card.assignee
     ? card.assignee
@@ -140,7 +130,7 @@ const KanbanCard = React.memo(/** @param {any} props */ function KanbanCard({
       style={{ cursor: canMove ? 'grab' : 'default' }}
       title={canMove ? 'Tarik (drag) untuk memindahkan status card' : card.title}
     >
-      {/* Top row: ID, Division Badge, Points Badge, Options Menu */}
+      {/* Top row: ID, Division Badge, Options Menu */}
       <div className="card-header-row card-topline">
         <div className="card-id-group" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span className="card-id-label card-id font-mono">{card.id}</span>
@@ -150,8 +140,6 @@ const KanbanCard = React.memo(/** @param {any} props */ function KanbanCard({
         </div>
 
         <div className="card-header-actions">
-          <span className={`points-pill-badge ${pointsBadgeClass}`}>{pointsText}</span>
-
           <div className="card-menu-anchor" ref={menuRef}>
             <button
               type="button"

@@ -88,7 +88,6 @@ export default function BoardPage() {
   const [newColumn, setNewColumn] = useState('To Do')
   const [newDivision, setNewDivision] = useState('Programming')
   const [newAssignee, setNewAssignee] = useState('')
-  const [newPoints, setNewPoints] = useState(5)
   const [newPriority, setNewPriority] = useState('Must')
   const [newDeadline, setNewDeadline] = useState('')
   const [newPbiId, setNewPbiId] = useState('')
@@ -116,7 +115,6 @@ export default function BoardPage() {
       column: newColumn,
       division: newDivision,
       assignee: newAssignee || user?.name || 'Anggota Tim',
-      points: Number(newPoints),
       priority: newPriority,
       deadline: newDeadline || new Date().toISOString().split('T')[0],
       pbiId: newPbiId || undefined,
@@ -198,7 +196,6 @@ export default function BoardPage() {
       column: card.column || 'To Do',
       division: card.division || 'Programming',
       assignee: card.assignee || 'Tim SenaFlow',
-      points: card.points || 5,
       priority: card.priority || 'Must',
       deadline: card.deadline || '',
     })
@@ -248,7 +245,6 @@ export default function BoardPage() {
         column: editCardForm.column,
         division: editCardForm.division,
         assignee: editCardForm.assignee,
-        points: Number(editCardForm.points),
         priority: editCardForm.priority,
         deadline: editCardForm.deadline,
       })
@@ -257,7 +253,6 @@ export default function BoardPage() {
         setDetailCard((prev) => ({
           ...prev,
           ...editCardForm,
-          points: Number(editCardForm.points),
         }))
         setIsEditingCard(false)
       } else if (result.gate) {
@@ -299,11 +294,9 @@ export default function BoardPage() {
   const columnData = useMemo(() => {
     return COLUMNS.map((colName) => {
       const colCards = filteredCards.filter((c) => c.column === colName)
-      const totalPoints = colCards.reduce((acc, c) => acc + (Number(c.points) || 0), 0)
       return {
         colName,
         colCards,
-        totalPoints,
       }
     })
   }, [filteredCards])
@@ -583,12 +576,11 @@ export default function BoardPage() {
           {/* Kanban 4 Columns Grid (Always 4 in a row, side-by-side) */}
           <div className="kanban-board-scroll-wrap">
             <div className="modern-kanban-grid kanban-grid">
-              {columnData.map(({ colName, colCards, totalPoints }) => (
+              {columnData.map(({ colName, colCards }) => (
                 <KanbanColumn
                   key={colName}
                   colName={colName}
                   colCards={colCards}
-                  totalPoints={totalPoints}
                   canMove={canMove}
                   canDelete={canDelete}
                   onMove={handleMoveColumn}
@@ -803,22 +795,7 @@ export default function BoardPage() {
                 </div>
               </div>
 
-              <div className="form-row-3">
-                <div className="form-group">
-                  <label className="form-label">Poin Fibonacci:</label>
-                  <select
-                    className="modern-input"
-                    value={newPoints}
-                    onChange={(e) => setNewPoints(Number(e.target.value))}
-                  >
-                    {[1, 2, 3, 5, 8, 13, 21].map((p) => (
-                      <option key={p} value={p}>
-                        {p} PT
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
+              <div className="form-row-2">
                 <div className="form-group">
                   <label className="form-label">Prioritas:</label>
                   <select
@@ -889,9 +866,6 @@ export default function BoardPage() {
                   {detailCard.id}
                 </span>
                 <span className="card-division-badge">{detailCard.division}</span>
-                <span className={`points-pill-badge points-badge-${detailCard.column === 'Done' ? 'done' : detailCard.column === 'Review' ? 'review' : 'purple'}`}>
-                  {detailCard.points || 5} PT
-                </span>
                 <span className="sprint-pill-badge">{detailCard.column}</span>
               </div>
               <button
@@ -999,24 +973,7 @@ export default function BoardPage() {
                   </div>
                 </div>
 
-                <div className="form-row-3">
-                  <div className="form-group">
-                    <label className="form-label">Story Points:</label>
-                    <select
-                      className="modern-input"
-                      value={editCardForm.points}
-                      onChange={(e) =>
-                        setEditCardForm((prev) => ({ ...prev, points: Number(e.target.value) }))
-                      }
-                    >
-                      {[1, 2, 3, 5, 8, 13, 21].map((p) => (
-                        <option key={p} value={p}>
-                          {p} PT
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
+                <div className="form-row-2">
                   <div className="form-group">
                     <label className="form-label">Prioritas:</label>
                     <select
@@ -1112,10 +1069,6 @@ export default function BoardPage() {
                     <span className={`prio-pill prio-${detailCard.priority?.toLowerCase()}`}>
                       {detailCard.priority || 'Must'}
                     </span>
-                  </div>
-                  <div className="detail-meta-item">
-                    <span className="detail-meta-label">Story Points:</span>
-                    <span className="detail-meta-val font-mono font-bold">{detailCard.points || 5} PT</span>
                   </div>
                 </div>
 
