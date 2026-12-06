@@ -139,9 +139,23 @@ export default function BoardPage() {
     setIsAddModalOpen(false)
   }
 
+  const canDeleteCard = useCallback(
+    (card) => can('delete', 'card') && (user?.role === 'Admin/PO' || card?.createdById === user?.id),
+    [can, user]
+  )
+
   // Handle Hapus Card
   const handleDeleteCard = useCallback(
     async (cardId, cardTitle) => {
+      const target = boardCards.find((c) => c.id === cardId)
+      if (can('delete', 'card') && !canDeleteCard(target)) {
+        setDeniedActionMessage({
+          title: 'Card Tidak Dapat Dihapus',
+          message: `Anda hanya dapat menghapus card buatan sendiri. Minta pembuat card atau Product Owner untuk menghapus "${cardTitle}".`,
+          requiredPermission: 'delete:card',
+        })
+        return
+      }
       if (!can('delete', 'card')) {
         setDeniedActionMessage({
           title: 'Izin Ditolak: Tidak Dapat Menghapus Card',
@@ -157,7 +171,7 @@ export default function BoardPage() {
         showToast({ title: `${cardId} tidak dapat dihapus`, reasons: [result.error], cardId: null })
       }
     },
-    [can, deleteCard, showToast]
+    [boardCards, can, canDeleteCard, deleteCard, showToast]
   )
 
   // Handle Pindah Kolom
@@ -368,20 +382,19 @@ export default function BoardPage() {
     : null
 
   const canMove = can('move', 'card')
-  const canDelete = can('delete', 'card')
+  // Anggota Tim hanya boleh menghapus card buatannya sendiri; Admin/PO semua card.
+  const canDelete = canDeleteCard
 
   return (
     <div className="board-page-wrapper">
       {/* Access Denied Alert Banner */}
       {deniedActionMessage && (
-        <div className="denied-alert-container">
-          <AccessDenied
-            title={deniedActionMessage.title}
-            message={deniedActionMessage.message}
-            requiredPermission={deniedActionMessage.requiredPermission}
-            onClose={() => setDeniedActionMessage(null)}
-          />
-        </div>
+        <AccessDenied
+          asDialog
+          title={deniedActionMessage.title}
+          message={deniedActionMessage.message}
+          onClose={() => setDeniedActionMessage(null)}
+        />
       )}
 
       {/* 1. Hero Blue Banner (Keep Building Better) */}
@@ -1159,7 +1172,7 @@ export default function BoardPage() {
                       Ubah Data Card
                     </button>
                   )}
-                  {can('delete', 'card') && (
+                  {canDeleteCard(detailCard) && (
                     <button
                       type="button"
                       className="btn-card-delete"

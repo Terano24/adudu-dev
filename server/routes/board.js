@@ -1,5 +1,5 @@
 import { canMoveToDone, MIN_DOD_ITEMS, nextApproval, wouldCreateCycle } from '../../src/utils/cardRules.js'
-import { requirePermission } from '../access.js'
+import { isAdmin, requirePermission } from '../access.js'
 import { isProduction } from '../auth.js'
 import { loadBoard, loadCard } from '../board.js'
 import { nextId, transaction } from '../db.js'
@@ -145,8 +145,13 @@ route('POST', '/cards/:id/move', async ({ user, params, body }) => {
 route('DELETE', '/cards/:id', async ({ user, params }) => {
   requirePermission(user, 'delete', 'card')
   return transaction(async (client) => {
-    const { rowCount } = await client.query('delete from cards where id = $1', [params.id])
-    if (!rowCount) throw notFound('Card')
+    const { rows } = await client.query('select created_by from cards where id = $1 for update', [params.id])
+    if (!rows[0]) throw notFound('Card')
+    // Anggota Tim hanya boleh menghapus card buatannya sendiri; Admin/PO semua card.
+    if (!isAdmin(user) && rows[0].created_by !== user.id) {
+      throw forbidden('Anda hanya dapat menghapus card buatan sendiri.')
+    }
+    await client.query('delete from cards where id = $1', [params.id])
     await client.query("delete from comments where target_type = 'card' and target_id = $1", [params.id])
     await client.query("delete from reviews where target_type = 'card' and target_id = $1", [params.id])
     return withBoard(client)

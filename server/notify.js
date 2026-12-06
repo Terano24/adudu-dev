@@ -111,9 +111,9 @@ export async function notifyAssigned(client, actor, { cardId, title, assignee })
   )
 }
 
-/** Card masuk Review: PO dan mitra (Alumni Reviewer) diminta memberi persetujuan. */
+/** Card masuk Review: PO diminta memberi persetujuan. */
 export async function notifyApprovalRequest(client, actor, { cardId, title }) {
-  const { rows } = await client.query("select id from users where role in ('Admin/PO', 'Alumni Reviewer')")
+  const { rows } = await client.query("select id from users where role = 'Admin/PO'")
   await insert(
     client,
     rows.map((r) => r.id),

@@ -36,13 +36,14 @@ test('di-assign dan permintaan persetujuan', async () => {
   await call('PATCH', '/cards/CARD-004', { cookie: as.admin, body: { assignee: 'Dian Permana' } })
   assert.equal((await inbox('anggota')).items[0].type, 'assigned')
   await call('POST', '/cards/CARD-004/move', { cookie: as.anggota, body: { to: 'Review' } })
-  assert.equal((await inbox('alumni')).items[0].type, 'approval_request')
   assert.equal((await inbox('admin')).items.filter((n) => n.type === 'approval_request').length, 1)
+  // Persetujuan tugas PO, jadi alumni tidak diminta menyetujui.
+  assert.equal((await inbox('alumni')).items.filter((n) => n.type === 'approval_request').length, 0)
 })
 
 test('review dan keputusan persetujuan ke pemilik card', async () => {
   await call('PUT', '/cards/CARD-004/review', { cookie: as.alumni, body: { rating: 4, note: 'Drag halus' } })
-  await call('POST', '/cards/CARD-004/approval', { cookie: as.alumni, body: { decision: 'revision', reason: 'Tambah animasi' } })
+  await call('POST', '/cards/CARD-004/approval', { cookie: as.admin, body: { decision: 'revision', reason: 'Tambah animasi' } })
   const types = (await inbox('anggota')).items.map((n) => n.type)
   assert.ok(types.includes('review'))
   assert.ok(types.includes('approval_decision'))
@@ -54,7 +55,7 @@ test('komentar dan review run memberi tahu peserta diskusi run', async () => {
   const anggota = await inbox('anggota')
   assert.ok(anggota.items[0].title.includes('membalas'))
   assert.match(anggota.items[0].link, /\/telemetry\?run=RUN-2026-002&comment=\d+/)
-  await call('PUT', '/telemetry/runs/RUN-2026-002/review', { cookie: as.admin, body: { rating: 5, note: 'Baik' } })
+  await call('PUT', '/telemetry/runs/RUN-2026-002/review', { cookie: as.alumni, body: { rating: 5, note: 'Baik' } })
   assert.ok((await inbox('anggota')).items.some((n) => n.type === 'review'))
 })
 

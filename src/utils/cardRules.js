@@ -1,7 +1,7 @@
 /**
  * Aturan bisnis card Sprint 2 (fungsi murni, mudah diuji):
  * - PBI-010/011: Checklist DoD & gatekeeper status Done
- * - PBI-009: Persetujuan PO/mitra sebelum Done
+ * - PBI-009: Persetujuan PO sebelum Done
  * - PBI-012: Dependensi antar card, status Terblokir, tolak dependensi melingkar
  * - PBI-008: Rata-rata rating review
  */
@@ -124,8 +124,8 @@ export function canMoveToDone(card, template = []) {
   if (card?.approval?.decision !== 'approved') {
     reasons.push(
       card?.approval?.decision === 'revision'
-        ? 'Card sedang diminta revisi oleh PO/mitra dan belum disetujui ulang.'
-        : 'Card belum disetujui PO atau mitra di kolom Review.'
+        ? 'Card sedang diminta revisi oleh PO dan belum disetujui ulang.'
+        : 'Card belum disetujui PO di kolom Review.'
     )
   }
   return { allowed: reasons.length === 0, reasons }

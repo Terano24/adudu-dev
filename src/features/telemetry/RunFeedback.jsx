@@ -273,7 +273,7 @@ export default function RunFeedback({ run, anchor, onJump, onJumpLap, highlightI
             {can('review', 'run') ? (
               <ReviewForm key={run.id} runId={run.id} mine={mine} onSaved={setFeedback} />
             ) : (
-              <p className="tm-empty-note">Review diberikan oleh Alumni Reviewer atau Admin/PO. Anda tetap bisa berkomentar.</p>
+              <p className="tm-empty-note">Review diberikan oleh Alumni Reviewer. Anda tetap bisa berkomentar.</p>
             )}
             {reviews.length === 0 ? (
               <p className="tm-empty-note">Belum ada review untuk run ini.</p>

@@ -19,18 +19,18 @@ export const GUIDE_SECTIONS = [
         'Buat card dengan "Tambah Card" dan hubungkan ke story (PBI) agar ikut terhitung di burndown sprint.',
         'Pindahkan card lewat drag & drop atau menu ⋮ pada card.',
         'Atur isi checklist Definition of Done lewat tab "Checklist DoD" > "Kelola Poin DoD".',
-        'Setujui atau minta revisi card di kolom Review. Card hanya bisa Done jika DoD lengkap dan sudah disetujui.',
+        'Setujui atau minta revisi card di kolom Review. Card hanya bisa Done jika DoD lengkap dan sudah disetujui. Review rating diberikan oleh alumni, bukan PO.',
       ],
       'Anggota Tim': [
         'Buat, ubah, dan pindahkan card. Card lewat deadline diberi tanda merah.',
         'Centang checklist DoD sambil bekerja, bukan di akhir. Card ditolak masuk Done jika ada poin yang belum dicentang.',
-        'Pindahkan card ke Review lalu tunggu persetujuan PO atau alumni.',
+        'Pindahkan card ke Review lalu tunggu persetujuan PO.',
         'Tandai card yang bergantung pada card lain di tab "Dependensi".',
       ],
       'Alumni Reviewer': [
         'Buka card untuk melihat detail, riwayat, dan checklist DoD.',
         'Beri review (rating 1–5 dan catatan) pada card di kolom Review atau Done.',
-        'Setujui atau minta revisi card di kolom Review dengan alasan yang jelas.',
+        'Persetujuan card (Setujui / Minta Revisi) adalah tugas PO; review Anda menjadi masukan bagi keputusan itu.',
         'Anda tidak dapat membuat, memindahkan, atau menghapus card.',
       ],
     },
@@ -65,7 +65,7 @@ export const GUIDE_SECTIONS = [
         'Tulis komentar dan tautkan ke posisi kursor atau lap. Mengklik tautan di komentar menggeser kursor ke titik itu.',
       ],
       'Alumni Reviewer': ['Beri review (rating 1–5) pada setiap run. Satu reviewer satu review, bisa diedit.'],
-      'Admin/PO': ['Beri review run seperti alumni.', 'Impor run hasil simulator dengan "npm run telemetry:import".'],
+      'Admin/PO': ['Baca review dan komentar alumni pada setiap run; review sendiri diberikan oleh alumni.', 'Impor run hasil simulator dengan "npm run telemetry:import".'],
     },
   },
   {
@@ -120,7 +120,7 @@ export const GUIDE_SECTIONS = [
 export const GUIDE_FAQ = [
   {
     q: 'Mengapa card saya tidak bisa dipindah ke Done?',
-    a: 'Card baru bisa Done jika semua poin checklist DoD sudah dicentang dan card sudah disetujui PO atau mitra di kolom Review. Pesan penolakan menyebut poin yang belum terpenuhi.',
+    a: 'Card baru bisa Done jika semua poin checklist DoD sudah dicentang dan card sudah disetujui PO di kolom Review. Pesan penolakan menyebut poin yang belum terpenuhi.',
   },
   {
     q: 'Mengapa label "Live" tidak muncul di Telemetri?',
@@ -128,7 +128,7 @@ export const GUIDE_FAQ = [
   },
   {
     q: 'Saya Alumni Reviewer, mengapa tidak ada tombol tambah card?',
-    a: 'Alumni Reviewer bertugas membaca, berkomentar, mereview, dan menyetujui. Membuat, memindahkan, atau menghapus card memang tidak diizinkan, termasuk lewat API.',
+    a: 'Alumni Reviewer bertugas membaca, berkomentar, dan memberi review (rating dan catatan). Membuat, memindahkan, menghapus, maupun menyetujui card memang tidak diizinkan, termasuk lewat API.',
   },
   {
     q: 'Bagaimana cara melihat tur pengenalan lagi?',

@@ -214,14 +214,12 @@ export default function BacklogList() {
     <div className="backlog-feature-wrapper">
       {/* Access Denied Alert Banner */}
       {deniedActionMessage && (
-        <div className="denied-alert-container">
-          <AccessDenied
-            title={deniedActionMessage.title}
-            message={deniedActionMessage.message}
-            requiredPermission={deniedActionMessage.requiredPermission}
-            onClose={() => setDeniedActionMessage(null)}
-          />
-        </div>
+        <AccessDenied
+          asDialog
+          title={deniedActionMessage.title}
+          message={deniedActionMessage.message}
+          onClose={() => setDeniedActionMessage(null)}
+        />
       )}
 
       {/* 1. Hero Blue Banner (Product Backlog SenaFlow) */}

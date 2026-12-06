@@ -93,7 +93,7 @@ const KanbanColumn = React.memo(/** @param {any} props */ function KanbanColumn(
               key={card.id}
               card={card}
               canMove={canMove}
-              canDelete={canDelete}
+              canDelete={typeof canDelete === 'function' ? canDelete(card) : canDelete}
               onMove={onMove}
               onDelete={onDelete}
               onOpenDetail={onOpenDetail}

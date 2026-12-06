@@ -54,6 +54,21 @@ describe('RBAC di server', () => {
     assert.equal(card.column, 'To Do')
   })
 
+  test('Anggota Tim hanya bisa menghapus card buatannya sendiri', async () => {
+    const other = await call('DELETE', '/cards/CARD-004', { cookie: as.anggota })
+    assert.equal(other.status, 403)
+    const { data } = await call('POST', '/cards', { cookie: as.anggota, body: { title: 'Card milik anggota' } })
+    const mine = data.board.cards.find((c) => c.title === 'Card milik anggota')
+    assert.equal((await call('DELETE', `/cards/${mine.id}`, { cookie: as.anggota })).status, 200)
+  })
+
+  test('persetujuan khusus PO dan review khusus Alumni', async () => {
+    assert.equal((await call('POST', '/cards/CARD-005/approval', { cookie: as.alumni, body: { decision: 'approved', reason: 'x' } })).status, 403)
+    const poReview = await call('PUT', '/cards/CARD-005/review', { cookie: as.admin, body: { rating: 5, note: 'x' } })
+    assert.equal(poReview.status, 403)
+    assert.equal((await call('PUT', '/cards/CARD-005/review', { cookie: as.alumni, body: { rating: 4, note: 'Rapi' } })).status, 200)
+  })
+
   test('Anggota Tim tidak bisa mereview, menyetujui, atau mengubah prioritas backlog', async () => {
     assert.equal((await call('PUT', '/cards/CARD-005/review', { cookie: as.anggota, body: { rating: 5, note: 'x' } })).status, 403)
     assert.equal((await call('POST', '/cards/CARD-005/approval', { cookie: as.anggota, body: { decision: 'approved', reason: 'x' } })).status, 403)
@@ -90,7 +105,7 @@ describe('Board', () => {
   test('DoD lengkap + disetujui boleh Done', async () => {
     await call('POST', '/cards/CARD-005/dod/dod-5', { cookie: as.admin })
     assert.equal((await call('POST', '/cards/CARD-005/move', { cookie: as.admin, body: { to: 'Done' } })).status, 409)
-    await call('POST', '/cards/CARD-005/approval', { cookie: as.alumni, body: { decision: 'approved', reason: 'Sesuai' } })
+    await call('POST', '/cards/CARD-005/approval', { cookie: as.admin, body: { decision: 'approved', reason: 'Sesuai' } })
     const done = await call('POST', '/cards/CARD-005/move', { cookie: as.admin, body: { to: 'Done' } })
     assert.equal(done.status, 200)
   })

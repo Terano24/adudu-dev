@@ -47,12 +47,17 @@ test('buat card, pindah, Done diblokir saat DoD belum lengkap, lalu Done setelah
   await moveWithMenu(page, title, 'Done')
   await expect(page.locator('.board-toast')).toContainText('belum disetujui')
 
-  // Alumni (mitra) menyetujui lewat sesi terpisah.
+  // Persetujuan hanya oleh PO: alumni ditolak, PO berhasil (sesi terpisah).
   const alumniContext = await browser.newContext()
   const alumni = await alumniContext.newPage()
   await login(alumni, 'alumni')
-  expect((await apiCall(alumni, 'POST', `/cards/${id}/approval`, { decision: 'approved', reason: 'Sesuai AC' })).status).toBe(200)
+  expect((await apiCall(alumni, 'POST', `/cards/${id}/approval`, { decision: 'approved', reason: 'Sesuai AC' })).status).toBe(403)
   await alumniContext.close()
+  const poContext = await browser.newContext()
+  const po = await poContext.newPage()
+  await login(po, 'admin')
+  expect((await apiCall(po, 'POST', `/cards/${id}/approval`, { decision: 'approved', reason: 'Sesuai AC' })).status).toBe(200)
+  await poContext.close()
 
   await page.reload()
   await moveWithMenu(page, title, 'Done')
@@ -64,8 +69,15 @@ test('Alumni tidak bisa membuat, memindahkan, atau menghapus card (UI dan API)',
   await expect(page.locator('.kanban-card').first()).toBeVisible()
   await expect(page.locator('.kanban-card').first()).toHaveAttribute('draggable', 'false')
 
+  // Penolakan tampil sebagai pop-up di tengah layar, bisa ditutup.
   await page.getByRole('button', { name: 'Tambah Card' }).click()
-  await expect(page.getByText('Izin Ditolak: Tidak Dapat Membuat Card')).toBeVisible()
+  const denied = page.getByRole('dialog', { name: 'Izin Ditolak: Tidak Dapat Membuat Card' })
+  await expect(denied).toBeVisible()
+  await denied.getByRole('button', { name: 'Mengerti' }).click()
+  await expect(denied).toHaveCount(0)
+
+  // Alumni tidak melihat tombol Setujui di card Review.
+  await expect(page.locator('.kanban-card').filter({ hasText: 'CARD-005' }).getByRole('button', { name: 'Setujui' })).toHaveCount(0)
 
   expect((await apiCall(page, 'POST', '/cards', { title: 'Card alumni' })).status).toBe(403)
   expect((await apiCall(page, 'POST', '/cards/CARD-003/move', { to: 'Review' })).status).toBe(403)

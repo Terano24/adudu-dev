@@ -10,7 +10,7 @@ const STEPS = [
   },
   {
     title: 'Board sprint',
-    body: 'Card pekerjaan ada di empat kolom. Card baru bisa Done jika checklist DoD lengkap dan sudah disetujui PO atau mitra.',
+    body: 'Card pekerjaan ada di empat kolom. Card baru bisa Done jika checklist DoD lengkap dan sudah disetujui PO.',
     target: '.kanban-board-scroll-wrap',
   },
   {

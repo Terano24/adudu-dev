@@ -105,3 +105,17 @@ html[data-theme='dark'] .tw-link.is-danger { color: #FF8A93; }
 .dropdown-help-links { display: grid; gap: 2px; }
 .dropdown-help-link { display: flex; align-items: center; min-height: 40px; padding: 0 8px; border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.875rem; font-weight: 600; text-align: left; }
 .dropdown-help-link:hover { background: var(--bg-card-subtle); }
+
+/* Pesan akses ditolak: pop-up di tengah layar dan halaman penuh */
+.access-denied-box { display: grid; justify-items: center; gap: 10px; padding: 8px 4px; text-align: center; }
+.access-denied-icon {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 9999px;
+  background: rgba(220, 38, 38, 0.1); color: #B91C1C;
+}
+html[data-theme='dark'] .access-denied-icon { background: rgba(248, 113, 113, 0.14); color: #FCA5A5; }
+.access-denied-title { font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.access-denied-desc { max-width: 420px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.55; }
+.access-denied-meta { color: var(--text-muted); font-size: 0.8rem; }
+.access-denied-box .btn { min-width: 140px; min-height: 40px; margin-top: 6px; }
+.sf-modal.access-denied-dialog { max-width: 440px; padding: 28px 24px 24px; }
+main .access-denied-box, .protected-denied .access-denied-box { max-width: 520px; margin: 48px auto; }

@@ -30,7 +30,7 @@ const APPROVAL_COPY = {
 }
 
 /**
- * PBI-009: Persetujuan PO / mitra di kolom Review
+ * PBI-009: Persetujuan PO di kolom Review
  */
 function ApprovalBox({ card }) {
   const { decideApproval } = useData()
@@ -93,7 +93,7 @@ function ApprovalBox({ card }) {
         </div>
       )}
       {inReview && !canApprove && (
-        <p className="collab-note">Hanya PO atau mitra (Alumni Reviewer) yang dapat menyetujui card ini.</p>
+        <p className="collab-note">Persetujuan card diberikan oleh Product Owner (Admin/PO).</p>
       )}
       {!inReview && (
         <p className="collab-note">Tombol persetujuan muncul saat card berada di kolom Review.</p>
@@ -222,7 +222,7 @@ export default function ReviewPanel({ card }) {
       {canReview && !reviewable && (
         <p className="collab-note">Review dapat diberikan setelah card masuk kolom Review atau Done.</p>
       )}
-      {!canReview && <p className="collab-note">Review diberikan oleh Alumni Reviewer atau PO.</p>}
+      {!canReview && <p className="collab-note">Review (rating dan catatan) diberikan oleh Alumni Reviewer.</p>}
       {info && <p className="collab-success" role="status">{info}</p>}
       {error && <p className="collab-error" role="alert">{error}</p>}
 

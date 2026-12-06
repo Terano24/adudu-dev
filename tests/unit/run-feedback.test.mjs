@@ -10,9 +10,9 @@ before(async () => {
 })
 after(closePool)
 
-test('Alumni dan Admin/PO bisa mereview; Anggota Tim tidak', async () => {
+test('hanya Alumni yang bisa mereview run; Admin/PO dan Anggota Tim tidak', async () => {
   assert.equal((await call('PUT', `${RUN}/review`, { cookie: as.alumni, body: { rating: 4, note: 'Stabil' } })).status, 200)
-  assert.equal((await call('PUT', `${RUN}/review`, { cookie: as.admin, body: { rating: 5, note: 'Bagus' } })).status, 200)
+  assert.equal((await call('PUT', `${RUN}/review`, { cookie: as.admin, body: { rating: 5, note: 'Bagus' } })).status, 403)
   assert.equal((await call('PUT', `${RUN}/review`, { cookie: as.anggota, body: { rating: 5, note: 'x' } })).status, 403)
 })
 
@@ -28,8 +28,8 @@ test('satu reviewer satu review, mengirim ulang memperbarui', async () => {
 test('rata-rata rating tampil di daftar run', async () => {
   const { data } = await call('GET', '/telemetry/runs', { cookie: as.anggota })
   const run = data.runs.find((r) => r.id === 'RUN-2026-003')
-  assert.equal(run.avgRating, 3.5)
-  assert.equal(run.reviewCount, 2)
+  assert.equal(run.avgRating, 2)
+  assert.equal(run.reviewCount, 1)
 })
 
 test('validasi review', async () => {
